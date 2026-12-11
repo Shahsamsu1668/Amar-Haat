@@ -10,6 +10,7 @@ import {
 import { NotificationStore, MessageStore, AuthStore } from '../data/store';
 import { toBanglaDistrictName } from '../utils/bdGeoData';
 import { DistrictSelect } from './SearchableSelect';
+import { AnimatedThemeToggle } from './AnimatedThemeToggle';
 
 export const toBanglaNumber = (val: string | number | null | undefined): string => {
   if (val === null || val === undefined) return '';
@@ -284,14 +285,11 @@ export const Header: React.FC<HeaderProps> = ({
             )}
 
             {/* Dark / Light Theme Toggle */}
-            <button
-              onClick={onThemeToggle}
-              className="flex items-center justify-center w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors border border-stone-200 cursor-pointer"
-              title={theme === 'dark' ? t('Switch to Light Mode', 'লাইট মোড চালু করুন') : t('Switch to Dark Mode', 'ডার্ক মোড চালু করুন')}
-              aria-label={t('Toggle theme', 'থিম পরিবর্তন')}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-stone-600" />}
-            </button>
+            <AnimatedThemeToggle
+              theme={theme}
+              onToggle={onThemeToggle}
+              label={theme === 'dark' ? t('Switch to Light Mode', 'লাইট মোড চালু করুন') : t('Switch to Dark Mode', 'ডার্ক মোড চালু করুন')}
+            />
 
             {/* Language Switcher */}
             <button
@@ -498,15 +496,11 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Mobile controls: theme toggle (always visible, incl. before login) + hamburger */}
           <div className="md:hidden flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onThemeToggle}
-              className="w-9 h-9 flex items-center justify-center rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 cursor-pointer"
-              title={theme === 'dark' ? t('Switch to Light Mode', 'লাইট মোড চালু করুন') : t('Switch to Dark Mode', 'ডার্ক মোড চালু করুন')}
-              aria-label={t('Toggle theme', 'থিম পরিবর্তন')}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-stone-600" />}
-            </button>
+            <AnimatedThemeToggle
+              theme={theme}
+              onToggle={onThemeToggle}
+              label={theme === 'dark' ? t('Switch to Light Mode', 'লাইট মোড চালু করুন') : t('Switch to Dark Mode', 'ডার্ক মোড চালু করুন')}
+            />
             <button
               className="w-9 h-9 flex items-center justify-center rounded-lg bg-stone-100 text-stone-700 cursor-pointer"
               onClick={() => setMobileMenuOpen(v => !v)}
@@ -617,13 +611,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={onThemeToggle}
-                className="flex items-center justify-center gap-2 p-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-800 cursor-pointer"
-              >
-                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-stone-600" />}
-                <span>{theme === 'dark' ? t('Light', 'লাইট') : t('Dark', 'ডার্ক')}</span>
-              </button>
+              <div className="flex items-center justify-center gap-2 p-2 bg-stone-100 rounded-lg text-xs font-bold text-stone-800">
+                <AnimatedThemeToggle theme={theme} onToggle={onThemeToggle} label={t('Toggle theme', 'থিম পরিবর্তন')} />
+                <span>{theme === 'dark' ? t('Dark', 'ডার্ক') : t('Light', 'লাইট')}</span>
+              </div>
               <button
                 onClick={onLanguageToggle}
                 className="flex items-center justify-center gap-2 p-2 bg-stone-100 hover:bg-stone-200 rounded-lg text-xs font-bold text-stone-800 cursor-pointer"
