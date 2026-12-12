@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionPage, MotionCard, MotionModal, MotionButton } from './ui/MotionPrimitives';
 import { MarketplaceProduct, Language, User } from '../types';
 import { productApi, orderApi } from '../services/api';
 import { toBanglaNumber } from './Header';
@@ -308,9 +309,9 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16">
+    <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Consumer Hero Header (Zero-Login Welcoming Feed Banner) */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-emerald-950 via-teal-900 to-stone-900 text-white shadow-xl border border-emerald-800/40 p-6 sm:p-8">
+      <div className="relative rounded-3xl glass-luxury bg-gradient-to-r from-emerald-950 via-teal-900 to-stone-900 text-white shadow-xl p-6 sm:p-8">
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-xs">
             <Sparkles className="w-3.5 h-3.5" />
@@ -382,19 +383,19 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
             >
               {language === 'bn' ? 'কার্ট বিস্তারিত' : 'View Basket'}
             </button>
-            <button
+            <MotionButton
               onClick={() => setShowCheckoutModal(true)}
-              className="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md"
+              className="cta-shimmer bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
             >
               <span>{language === 'bn' ? 'অর্ডার দিন' : 'Guest Checkout'}</span>
               <Truck className="w-3.5 h-3.5" />
-            </button>
+            </MotionButton>
           </div>
         </div>
       )}
 
       {/* Search & Category Filter Section */}
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs space-y-3">
+      <div className="glass-nested glass-no-clip bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 p-4 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search bar */}
           <form onSubmit={handleSearchSubmit} className="relative flex-1">
@@ -553,7 +554,7 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
               return (
                 <article
                   key={product.id}
-                  className="bg-white rounded-3xl border border-stone-200/90 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col"
+                  className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-3xl border border-stone-200/80 dark:border-emerald-500/20 transition-all duration-300 hover:-translate-y-1 flex flex-col"
                 >
                   {/* Feed Card Header: Seller/Retailer Profile Post Info */}
                   <div className="p-4 sm:p-5 pb-3 flex items-center justify-between border-b border-stone-100">
@@ -903,7 +904,7 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
       {/* Guest Checkout Modal */}
       {showCheckoutModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-8 animate-scale-up">
+          <MotionModal className="glass-luxury glass-no-clip bg-white/95 dark:bg-[#051610]/90 backdrop-blur-xl rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl my-8">
             {orderSuccessDetails ? (
               /* Success Screen */
               <div className="text-center py-6 space-y-4">
@@ -1099,7 +1100,7 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
                 </form>
               </div>
             )}
-          </div>
+          </MotionModal>
         </div>
       )}
 
@@ -1128,6 +1129,6 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
           </button>
         </div>
       )}
-    </div>
+    </MotionPage>
   );
 };

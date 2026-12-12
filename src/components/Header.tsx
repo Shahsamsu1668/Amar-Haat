@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { UserRole, Language, User, ActiveView, Theme, Notification } from '../types';
 import {
   Sprout, Briefcase, Store, ShoppingCart, ShoppingBag, Microscope, ShieldCheck,
@@ -523,14 +524,23 @@ export const Header: React.FC<HeaderProps> = ({
                   key={nav.id}
                   onClick={() => onViewChange(nav.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
+                  className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-700 text-white shadow-2xs font-bold'
+                      ? 'text-white font-bold'
                       : 'text-stone-700 hover:bg-stone-200/70 hover:text-stone-900'
                   }`}
                 >
-                  {nav.id === 'orders' && role === 'consumer' ? <ShoppingBag className="w-4 h-4" /> : nav.icon}
-                  <span>{nav.id === 'orders' ? (role === 'consumer' ? t('Consumer Purchases', 'ভোক্তার ক্রয়') : role === 'retailer' ? t('Retailer Trade', 'খুচরা বিক্রেতার বাণিজ্য') : role === 'admin' ? t('All Platform Transactions', 'সকল প্ল্যাটফর্ম ট্রানজ্যাকশন') : t(nav.labelEn, nav.labelBn)) : t(nav.labelEn, nav.labelBn)}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="headerActiveNavTab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-emerald-700 shadow-2xs -z-0"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {nav.id === 'orders' && role === 'consumer' ? <ShoppingBag className="w-4 h-4" /> : nav.icon}
+                    <span>{nav.id === 'orders' ? (role === 'consumer' ? t('Consumer Purchases', 'ভোক্তার ক্রয়') : role === 'retailer' ? t('Retailer Trade', 'খুচরা বিক্রেতার বাণিজ্য') : role === 'admin' ? t('All Platform Transactions', 'সকল প্ল্যাটফর্ম ট্রানজ্যাকশন') : t(nav.labelEn, nav.labelBn)) : t(nav.labelEn, nav.labelBn)}</span>
+                  </span>
                 </button>
               );
             })}

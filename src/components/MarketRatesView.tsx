@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { MotionPage } from './ui/MotionPrimitives';
 import { MarketRate, Language } from '../types';
 import { intelligenceApi } from '../services/api';
 import { BANGLADESH_LOCATIONS, INITIAL_MARKET_RATES } from '../data/mockData';
@@ -924,12 +925,12 @@ export const MarketRatesView: React.FC<MarketRatesViewProps> = ({
     : activeDistrict;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <MotionPage className="space-y-6 overflow-x-hidden">
       {/* ─── Small, Clear Disclaimer at the Top ─── */}
-      <div className="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-3.5 sm:p-4 text-xs text-amber-950 flex items-start gap-2.5 shadow-2xs">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+      <div className="glass-nested bg-amber-50/85 dark:bg-amber-950/45 backdrop-blur-md border border-amber-200/90 dark:border-amber-500/30 rounded-2xl p-3.5 sm:p-4 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5 shadow-2xs">
+        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0 mt-0.5" />
         <p className="leading-relaxed font-medium">
-          <strong className="font-bold text-amber-950">
+          <strong className="font-bold text-amber-950 dark:text-amber-100">
             {language === 'bn' ? 'সতর্কবার্তা:' : 'Disclaimer:'}
           </strong>{' '}
           {language === 'bn'
@@ -939,7 +940,7 @@ export const MarketRatesView: React.FC<MarketRatesViewProps> = ({
       </div>
 
       {/* ─── Top Header Section with Visible Refresh Button ─── */}
-      <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-emerald-800/40">
+      <div className="glass-luxury bg-gradient-to-r from-emerald-950 via-teal-950 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
         <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -1532,6 +1533,6 @@ export const MarketRatesView: React.FC<MarketRatesViewProps> = ({
           Source: Department of Agricultural Marketing (DAM) • Amar Haat Telemetry
         </span>
       </div>
-    </div>
+    </MotionPage>
   );
 };

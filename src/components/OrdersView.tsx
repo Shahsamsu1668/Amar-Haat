@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionPage, MotionCard } from './ui/MotionPrimitives';
 import {
   SupplyChainOrder,
   Language,
@@ -323,9 +324,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ currentUser, language })
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 animate-fade-in">
+    <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Banner */}
-      <div className="bg-gradient-to-r from-stone-900 via-teal-950 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-teal-800/40">
+      <div className="glass-luxury bg-gradient-to-r from-stone-900 via-teal-950 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 bg-teal-900/70 border border-teal-400/30 px-3 py-1 rounded-full text-xs font-semibold text-teal-300">
@@ -604,9 +605,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ currentUser, language })
           {filteredOrders.map((order) => {
             const currentStatus = order.status || order.deliveryStatus || 'Confirmed';
             return (
-              <div
+              <MotionCard
                 key={order.id}
-                className="bg-white rounded-3xl border border-stone-200 p-5 shadow-2xs hover:shadow-xs transition-all space-y-3 text-xs"
+                className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-3xl border border-stone-200/80 dark:border-emerald-500/20 p-5 shadow-xs transition-all space-y-3 text-xs"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100">
                   <div className="flex items-center gap-2.5">
@@ -937,11 +938,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ currentUser, language })
                     </button>
                   )}
                 </div>
-              </div>
+              </MotionCard>
             );
           })}
         </div>
       </div>
-    </div>
+    </MotionPage>
   );
 };

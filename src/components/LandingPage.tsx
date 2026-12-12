@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, MotionConfig } from 'framer-motion';
+import { motion } from 'framer-motion';
 import WindRippleBackground from './WindRippleBackground';
 import paddyFieldHero from '../assets/paddy-field-hero.jpg';
 import { Language } from '../types';
@@ -56,7 +56,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const bgContainerRef = React.useRef<HTMLDivElement | null>(null);
 
   return (
-    <MotionConfig reducedMotion="user">
     <div className="relative isolate w-full overflow-x-hidden space-y-12 sm:space-y-16 pb-12 scroll-smooth">
       {/* ── FIXED GLOBAL PARALLAX PADDY-FIELD BACKGROUND (Visible in BOTH Light & Dark modes) ── */}
       <div
@@ -811,6 +810,5 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </motion.div>
     </div>
-    </MotionConfig>
   );
 };

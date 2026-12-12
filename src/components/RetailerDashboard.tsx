@@ -1,4 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  MotionPage,
+  MotionCard,
+  MotionButton,
+  staggerGridVariants,
+  staggerItemVariants,
+} from './ui/MotionPrimitives';
 import {
   Language,
   User,
@@ -616,9 +624,9 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
   const totalSalesVolume = consumerOrders.reduce((s, o) => s + (o.totalBDT || 0), 0);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 animate-fade-in">
+    <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Retailer Hero Header */}
-      <div className="bg-gradient-to-r from-teal-900 via-emerald-900 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-teal-700/40">
+      <div className="glass-luxury bg-gradient-to-r from-teal-900 via-emerald-900 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 bg-teal-800/60 border border-teal-400/40 px-3 py-1 rounded-full text-xs font-semibold text-teal-200">
@@ -637,32 +645,37 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
+            <MotionButton
               onClick={() => {
                 setActiveTab('retailer_consumer_trade');
                 setConsumerSubTab('store_products');
                 setShowAddRetailModal(true);
               }}
-              className="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+              className="cta-shimmer bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>{t('Publish Retail Product', 'ভোক্তা ফিডে নতুন পণ্য যোগ')}</span>
-            </button>
-            <button
+            </MotionButton>
+            <MotionButton
               onClick={() => setActiveTab('wholesaler_retailer_trade')}
               className="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20 flex items-center gap-1.5 cursor-pointer"
             >
               <Layers className="w-4 h-4 text-emerald-300" />
               <span>{t('Wholesaler-Retailer Trade', 'পাইকার-খুচরা বিক্রেতার বাণিজ্য')}</span>
-            </button>
+            </MotionButton>
           </div>
         </div>
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <motion.div
+        variants={staggerGridVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
         {/* Card 1: Retail Stock */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Retail Stock in Store', 'দোকানের মোট মজুদ')}</span>
             <Package className="w-4 h-4 text-teal-600" />
@@ -674,10 +687,10 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           <p className="text-[11px] text-stone-500 mt-1">
             {formatNum(myRetailProducts.length)} {t('Active items on Consumer Feed', 'টি পণ্য ফিডে লাইভ')}
           </p>
-        </div>
+        </MotionCard>
 
         {/* Card 2: Consumer Orders */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Consumer Orders', 'ভোক্তাদের অর্ডার')}</span>
             <ShoppingBag className="w-4 h-4 text-emerald-600" />
@@ -688,10 +701,10 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           <p className="text-[11px] text-stone-500 mt-1">
             {t('Guest & Registered shoppers', 'ভোক্তাদের কাছ থেকে প্রাপ্ত অর্ডার')}
           </p>
-        </div>
+        </MotionCard>
 
         {/* Card 3: Retail Sales Revenue */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Retail Sales Revenue', 'মোট খুচরা বিক্রয়')}</span>
             <DollarSign className="w-4 h-4 text-blue-600" />
@@ -702,10 +715,10 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           <p className="text-[11px] text-stone-500 mt-1">
             {t('Delivered & confirmed', 'সম্পন্ন খুচরা বিক্রয়')}
           </p>
-        </div>
+        </MotionCard>
 
         {/* Card 4: Wholesale Lots Available / পাইকারি লট সুযোগ */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Wholesale Lots Available', 'পাইকারি লট সুযোগ')}</span>
             <Layers className="w-4 h-4 text-amber-600" />
@@ -719,8 +732,8 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
               ? `আঞ্চলিক পাইকারদের থেকে ${toBanglaNumber(wholesaleListings.length)}টি লট সুযোগ`
               : `${wholesaleListings.length} lots from regional wholesalers`}
           </p>
-        </div>
-      </div>
+        </MotionCard>
+      </motion.div>
 
       {/* ─── PRIMARY TABS UNDER "খুচরা বিক্রেতার বাণিজ্য" ─────────────────────────── */}
       <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
@@ -831,9 +844,9 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {wholesaleListings.map((lot) => (
-              <div
+              <MotionCard
                 key={lot.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between hover:shadow-md transition-shadow"
+                className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 flex flex-col justify-between"
               >
                 <div className="relative aspect-16/10 bg-stone-100">
                   <img src={lot.imageUrl} alt={getCropName(lot, language)} className="w-full h-full object-cover" />
@@ -899,7 +912,7 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
                     <span>{t('Purchase for Shop', 'দোকানের জন্য ক্রয়')}</span>
                   </button>
                 </div>
-              </div>
+              </MotionCard>
             ))}
           </div>
         </div>
@@ -977,9 +990,9 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {myRetailProducts.map((prod) => (
-                  <div
+                  <MotionCard
                     key={prod.id}
-                    className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between hover:shadow-md transition-shadow"
+                    className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 flex flex-col justify-between"
                   >
                     <div className="relative aspect-16/10 bg-stone-100">
                       <img
@@ -1056,7 +1069,7 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </MotionCard>
                 ))}
               </div>
             </div>
@@ -1643,6 +1656,6 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </MotionPage>
   );
 };

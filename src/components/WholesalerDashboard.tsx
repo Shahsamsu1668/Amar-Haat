@@ -1,4 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  MotionPage,
+  MotionCard,
+  MotionButton,
+  staggerGridVariants,
+  staggerItemVariants,
+} from './ui/MotionPrimitives';
 import {
   Language,
   User,
@@ -516,9 +524,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 animate-fade-in">
+    <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-blue-700/40">
+      <div className="glass-luxury bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 bg-blue-800/60 border border-blue-400/40 px-3 py-1 rounded-full text-xs font-semibold text-blue-200">
@@ -542,27 +550,32 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
+            <MotionButton
               onClick={() => setActiveTab('post_tender')}
-              className="bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5 transition-all"
+              className="cta-shimmer bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>{t('Post Procurement Tender', 'কৃষকদের জন্য শস্য চাহিদা পোস্ট')}</span>
-            </button>
-            <button
+            </MotionButton>
+            <MotionButton
               onClick={() => setShowAddBatchModal(true)}
-              className="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20 flex items-center gap-1.5"
+              className="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20 flex items-center gap-1.5 cursor-pointer"
             >
               <Package className="w-4 h-4 text-blue-300" />
               <span>{t('List Wholesale Batch', 'খুচরা বিক্রেতার জন্য লট তৈরি')}</span>
-            </button>
+            </MotionButton>
           </div>
         </div>
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+      <motion.div
+        variants={staggerGridVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Available Farm Harvests', 'উপলব্ধ ফসলের লট')}</span>
             <Building2 className="w-4 h-4 text-emerald-600" />
@@ -571,9 +584,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
             {farmerCrops.length} <span className="text-xs font-normal text-stone-500">lots</span>
           </div>
           <p className="text-[11px] text-stone-500 mt-1">Direct from verified farmers</p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('My Wholesale Stock', 'মজুদ পাইকারি স্টক')}</span>
             <Package className="w-4 h-4 text-blue-600" />
@@ -585,9 +598,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
             <span className="text-xs font-normal text-stone-500">{language === 'bn' ? 'কেজি' : 'kg'}</span>
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Listed for Retailer purchase', 'খুচরা বিক্রেতাদের ক্রয়ের জন্য প্রস্তুত')}</p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Retailer Orders', 'খুচরা ব্যবসায়ীদের অর্ডার')}</span>
             <Truck className="w-4 h-4 text-amber-600" />
@@ -596,9 +609,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
             {language === 'bn' ? toBanglaNumber(retailerOrders.length) : retailerOrders.length}
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Orders from retail shops', 'খুচরা দোকান থেকে প্রাপ্ত অর্ডার')}</p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Wholesale Revenue', 'মোট পাইকারি বিক্রয়')}</span>
             <DollarSign className="w-4 h-4 text-purple-600" />
@@ -610,8 +623,8 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
               : retailerOrders.reduce((s, o) => s + (o.totalBDT || 0), 0).toLocaleString()}
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Processed order volume', 'সম্পন্ন লেনদেনের মোট পরিমাণ')}</p>
-        </div>
-      </div>
+        </MotionCard>
+      </motion.div>
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
@@ -775,9 +788,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {farmerCrops.map((crop) => (
-              <div
+              <MotionCard
                 key={crop.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 flex flex-col justify-between"
               >
                 <div className="relative aspect-16/10 bg-stone-100">
                   <img
@@ -843,7 +856,7 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
                     <span>{t('Buy Wholesale Lot', 'পাইকারি লট ক্রয় করুন')}</span>
                   </button>
                 </div>
-              </div>
+              </MotionCard>
             ))}
           </div>
         </div>
@@ -876,9 +889,9 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {myWholesaleListings.map((batch) => (
-              <div
+              <MotionCard
                 key={batch.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between"
+                className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 flex flex-col justify-between"
               >
                 <div className="relative aspect-16/10 bg-stone-100">
                   <img
@@ -946,7 +959,7 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
                     </button>
                   </div>
                 </div>
-              </div>
+              </MotionCard>
             ))}
           </div>
         </div>
@@ -1991,6 +2004,6 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </MotionPage>
   );
 };

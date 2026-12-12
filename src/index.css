@@ -943,7 +943,10 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
 
 /* ── Page background ─────────────────────────────────────────────────── */
 .dark .min-h-screen:not(.landing-public-shell) {
-  background-color: #0d1117 !important;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(16, 185, 129, 0.12), transparent 42%),
+    radial-gradient(circle at 85% 88%, rgba(20, 184, 166, 0.08), transparent 42%),
+    #09110e !important;
 }
 
 /* ── Luxury Glassmorphism, Animated Border Beam & Shimmer (Landing Page) ─ */
@@ -1172,6 +1175,14 @@ input:checked + .toggle-track::before { transform: translateX(18px); }
     transform: translateX(-140%) skewX(-20deg);
     pointer-events: none;
     animation: nb-cta-shimmer 5.5s ease-in-out infinite;
+  }
+
+  .glass-no-clip {
+    overflow: visible !important;
+  }
+
+  .glass-no-clip::after {
+    display: none !important;
   }
 }
 

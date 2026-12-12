@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MotionPage } from './ui/MotionPrimitives';
 import { User, Language, UserRole, UserConnection, DirectMessage, CallLog } from '../types';
 import { ConnectionStore, MessageStore, CallStore, AuthStore, NotificationStore, isDemoAccount } from '../data/store';
 import { toBanglaNumber } from './Header';
@@ -736,9 +737,9 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
   const acceptedConnections = connections.filter((c) => c.status === 'accepted');
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <MotionPage className="space-y-6 overflow-x-hidden">
       {/* Top Banner / Header */}
-      <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-stone-900 text-white rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden">
+      <div className="glass-luxury bg-gradient-to-r from-emerald-900 via-teal-900 to-stone-900 text-white rounded-3xl p-6 md:p-8 shadow-xl relative">
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 rounded-full text-emerald-300 text-xs font-bold">
             <Users className="w-3.5 h-3.5" />
@@ -1615,6 +1616,6 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
           )}
         </div>
       )}
-    </div>
+    </MotionPage>
   );
 };

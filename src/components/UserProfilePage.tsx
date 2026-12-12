@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { MotionPage } from './ui/MotionPrimitives';
 import { User, Language, UserRole } from '../types';
 import {
   AuthStore,
@@ -343,7 +344,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
   ];
 
   return (
-    <div className="space-y-6">
+    <MotionPage className="space-y-6 overflow-x-hidden">
       {/* Back + Breadcrumb */}
       <div className="flex items-center gap-3">
         <button
@@ -369,7 +370,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
       </div>
 
       {/* Profile Hero */}
-      <div className={`bg-white border ${rc.border} rounded-2xl p-6 shadow-sm relative overflow-hidden`}>
+      <div className={`glass-luxury bg-white/80 dark:bg-[#051610]/70 backdrop-blur-xl backdrop-saturate-150 border ${rc.border} rounded-2xl p-6 shadow-sm relative`}>
         <div className={`absolute inset-0 opacity-[0.03] pointer-events-none ${rc.bg}`} />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-5">
           {/* Avatar */}
@@ -962,6 +963,6 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </MotionPage>
   );
 };

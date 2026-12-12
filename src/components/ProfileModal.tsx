@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MotionModal } from './ui/MotionPrimitives';
 import { User, Language, UserRole } from '../types';
 import {
   getDefaultUpazilaForDistrict,
@@ -238,8 +239,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const badge = roleBadgeInfo[currentUser.role] || roleBadgeInfo.consumer;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-stone-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+      <MotionModal className="glass-luxury glass-no-clip bg-white/90 dark:bg-[#051610]/85 backdrop-blur-xl backdrop-saturate-150 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
         {/* Header Ribbon */}
         <div className="relative p-6 bg-gradient-to-r from-emerald-800 via-teal-900 to-stone-900 text-white rounded-t-3xl">
           <button
@@ -619,7 +620,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             )}
           </form>
         </div>
-      </div>
+      </MotionModal>
     </div>
   );
 };

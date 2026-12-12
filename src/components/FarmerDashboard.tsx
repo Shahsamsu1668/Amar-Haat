@@ -1,4 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import {
+  MotionPage,
+  MotionCard,
+  MotionModal,
+  MotionButton,
+  staggerGridVariants,
+  staggerItemVariants,
+} from './ui/MotionPrimitives';
 import {
   Language,
   User,
@@ -635,9 +644,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
   const netProfit = totalIncome - totalExpenses;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-16 animate-fade-in">
+    <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Farmer Hero Banner */}
-      <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-emerald-700/40">
+      <div className="glass-luxury bg-gradient-to-r from-emerald-900 via-teal-900 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 bg-emerald-800/70 border border-emerald-400/40 px-3 py-1 rounded-full text-xs font-semibold text-emerald-200">
@@ -656,27 +665,32 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
+            <MotionButton
               onClick={() => setShowAddModal(true)}
-              className="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition-all hover:scale-102"
+              className="cta-shimmer bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>{t('List New Harvest', 'নতুন ফসল যুক্ত করুন')}</span>
-            </button>
-            <button
+            </MotionButton>
+            <MotionButton
               onClick={onOpenVoiceAssistant}
-              className="bg-white/10 hover:bg-white/20 text-white font-bold p-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20"
+              className="bg-white/10 hover:bg-white/20 text-white font-bold p-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20 cursor-pointer"
               title="Voice Assistant"
             >
               <Mic className="w-4 h-4 text-amber-300" />
-            </button>
+            </MotionButton>
           </div>
         </div>
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+      <motion.div
+        variants={staggerGridVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+      >
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Active Harvest Stock', 'মজুদ ফসল')}</span>
             <Package className="w-4 h-4 text-emerald-600" />
@@ -688,9 +702,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           <p className="text-[11px] text-stone-500 mt-1">
             {language === 'bn' ? toBanglaNumber(myProducts.length) : myProducts.length} {t('active wholesale batches', 'টি পাইকারি লট')}
           </p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Est. Wholesale Value', 'সম্ভাব্য বিক্রয় মূল্য')}</span>
             <DollarSign className="w-4 h-4 text-blue-600" />
@@ -699,9 +713,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             ৳{language === 'bn' ? toBanglaNumber(totalEstRevenue.toLocaleString()) : totalEstRevenue.toLocaleString()}
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Based on wholesale gate rates', 'পাইকারি দরের ভিত্তিতে')}</p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Verified Wholesaler Bids', 'পাইকারদের চাহিদা')}</span>
             <Building2 className="w-4 h-4 text-amber-600" />
@@ -711,9 +725,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             <span className="text-xs font-normal text-stone-500">{t('Tenders / Offers', 'টি অফার')}</span>
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Procurement bids received for your crops', 'আপনার ফসলের জন্য প্রাপ্ত ক্রয় চুক্তি ও অফার')}</p>
-        </div>
+        </MotionCard>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-2xs">
+        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Net Farm Profit', 'নিট খামার মুনাফা')}</span>
             <Wallet className="w-4 h-4 text-purple-600" />
@@ -722,8 +736,8 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
             ৳{language === 'bn' ? toBanglaNumber(netProfit.toLocaleString()) : netProfit.toLocaleString()}
           </div>
           <p className="text-[11px] text-stone-500 mt-1">{t('Calculated via Farm Ledger', 'খামার লেজার হিসাব অনুযায়ী')}</p>
-        </div>
-      </div>
+        </MotionCard>
+      </motion.div>
 
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
@@ -827,9 +841,9 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {myProducts.map((prod) => (
-              <div
+              <MotionCard
                 key={prod.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-2xs flex flex-col justify-between"
+                className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl rounded-2xl border border-stone-200/80 dark:border-emerald-500/20 flex flex-col justify-between"
               >
                 <div className="relative aspect-16/10 bg-stone-100">
                   <img
@@ -880,7 +894,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                     </button>
                   </div>
                 </div>
-              </div>
+              </MotionCard>
             ))}
           </div>
         </div>
@@ -1163,7 +1177,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
       {/* ─── MODAL: ADD HARVEST CROP (Farmer -> Wholesaler) ────────────────────────── */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-stone-200 my-auto animate-scale-up max-h-[90vh] overflow-y-auto scrollbar-hide overscroll-contain">
+          <MotionModal className="glass-luxury glass-no-clip bg-white/95 dark:bg-[#051610]/90 backdrop-blur-xl rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] overflow-y-auto scrollbar-hide overscroll-contain">
             {/* Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-stone-100">
               <div className="flex items-center gap-3">
@@ -1605,14 +1619,14 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </MotionModal>
         </div>
       )}
 
       {/* ─── MODAL: ADD LEDGER ENTRY ────────────────────────────────────────────── */}
       {showLedgerModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 my-auto animate-scale-up max-h-[90vh] overflow-y-auto scrollbar-hide overscroll-contain">
+          <MotionModal className="glass-luxury glass-no-clip bg-white/95 dark:bg-[#051610]/90 backdrop-blur-xl rounded-3xl max-w-sm w-full p-6 shadow-2xl my-auto max-h-[90vh] overflow-y-auto scrollbar-hide overscroll-contain">
             <h3 className="font-extrabold text-stone-900 text-base mb-3">
               {t('New Financial Ledger Entry', 'নতুন খতিয়ান এন্ট্রি')}
             </h3>
@@ -1706,7 +1720,7 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </MotionModal>
         </div>
       )}
 
@@ -1810,6 +1824,6 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </MotionPage>
   );
 };

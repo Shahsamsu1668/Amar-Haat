@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { MotionPage, MotionButton, MODAL_SPRING } from './ui/MotionPrimitives';
 import { Language, User } from '../types';
 import { AuthStore, LoginResult } from '../data/store';
 import {
@@ -443,31 +445,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
 
   return (
-    <div className="min-h-screen bg-stone-100 dark:bg-stone-950 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50/80 via-stone-100 to-teal-50/70 dark:bg-stone-950 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
 
       {/* Top Bar with Back and Language switch */}
       <div className="max-w-xl w-full mx-auto flex items-center justify-between mb-4">
         {onBack ? (
-          <button
+          <MotionButton
             onClick={onBack}
-            className="flex items-center gap-1.5 text-xs font-bold text-stone-600 dark:text-stone-200 hover:text-emerald-700 dark:hover:text-emerald-400 bg-white dark:bg-stone-800 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 transition-colors shadow-2xs cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-stone-600 dark:text-stone-200 hover:text-emerald-700 dark:hover:text-emerald-400 bg-white/80 dark:bg-stone-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 transition-colors shadow-2xs cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t('Back to Marketplace', 'মার্কেটপ্লেসে ফিরুন')}</span>
-          </button>
+          </MotionButton>
         ) : <div />}
 
-        <button
+        <MotionButton
           onClick={onLanguageToggle}
-          className="text-xs font-bold text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors shadow-2xs cursor-pointer"
+          className="text-xs font-bold text-stone-700 dark:text-stone-200 bg-white/80 dark:bg-stone-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors shadow-2xs cursor-pointer"
         >
           {language === 'bn' ? 'English' : 'বাংলা'}
-        </button>
+        </MotionButton>
       </div>
 
-      <div className="max-w-xl w-full mx-auto bg-white dark:bg-[#161b22] rounded-3xl shadow-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+      <MotionPage className="max-w-xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/85 dark:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-3xl shadow-xl">
         {/* Header Ribbon */}
-        <div className="bg-gradient-to-r from-emerald-800 via-emerald-900 to-stone-900 px-6 py-6 text-white text-center relative">
+        <div className="bg-gradient-to-r from-emerald-800 via-emerald-900 to-stone-900 px-6 py-6 text-white text-center relative rounded-t-3xl">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-3 shadow-inner">
             <Sprout className="w-7 h-7 text-emerald-300" />
           </div>
@@ -740,14 +742,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   </div>
                 </div>
 
-                <button
+                <MotionButton
                   type="submit"
                   disabled={loading || isLocked}
-                  className="w-full py-3 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  className="cta-shimmer w-full py-3 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>{loading ? t('Signing in...', 'প্রবেশ করা হচ্ছে...') : t(`Sign In as ${selectedRole}`, 'লগইন করুন')}</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </MotionButton>
               </form>
             ) : regStep === 1 ? (
               /* REGISTRATION STEP 1: User Details */
@@ -1158,7 +1160,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             </div>
           </div>
         )}
-      </div>
+      </MotionPage>
     </div>
   );
 };

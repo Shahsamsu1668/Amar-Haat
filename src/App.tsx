@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import {
   UserRole,
   Language,
@@ -465,24 +466,31 @@ export default function App() {
   }, []);
 
   if (trackerOrderId) {
-    return <DriverTrackerPage orderId={trackerOrderId} />;
+    return (
+      <MotionConfig reducedMotion="user">
+        <DriverTrackerPage orderId={trackerOrderId} />
+      </MotionConfig>
+    );
   }
 
   if (isAuthChecking) {
     return (
-      <div className="min-h-screen bg-stone-900 flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <div className="text-stone-300 text-xs font-semibold tracking-wide">
-          {language === 'bn' ? 'নিরাপত্তা যাচাইকরণ হচ্ছে...' : 'Verifying secure session...'}
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-stone-900 flex flex-col items-center justify-center p-4">
+          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
+          <div className="text-stone-300 text-xs font-semibold tracking-wide">
+            {language === 'bn' ? 'নিরাপত্তা যাচাইকরণ হচ্ছে...' : 'Verifying secure session...'}
+          </div>
         </div>
-      </div>
+      </MotionConfig>
     );
   }
 
   // Dedicated hidden Admin Login route at /amarhaatadmin
   if (isAdminRoute && (!currentUser || canonicalRole !== 'admin')) {
     return (
-      <div className="min-h-screen bg-stone-100 dark:bg-stone-950 flex flex-col">
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-stone-100 dark:bg-stone-950 flex flex-col">
         <AdminLoginPage
           language={language}
           onLanguageToggle={() => setLanguage((prev) => (prev === 'bn' ? 'en' : 'bn'))}
@@ -517,12 +525,14 @@ export default function App() {
           }}
         />
       </div>
+      </MotionConfig>
     );
   }
 
   // If Auth modal is triggered by user clicking "Sign In / Register"
   if (isAuthOpen) {
     return (
+      <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-stone-100 dark:bg-stone-950 flex flex-col">
         <AuthPage
           language={language}
@@ -551,15 +561,19 @@ export default function App() {
           }}
         />
       </div>
+      </MotionConfig>
     );
   }
 
   const isPublicLanding = !currentUser && activeView === 'dashboard' && !viewedUser;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className={`min-h-screen w-full overflow-x-hidden ${
-        isPublicLanding ? 'landing-public-shell bg-transparent' : 'bg-stone-100/70'
+        isPublicLanding
+          ? 'landing-public-shell bg-transparent'
+          : 'bg-gradient-to-br from-emerald-50/55 via-stone-50 to-teal-50/45'
       } text-stone-900 flex flex-col font-sans transition-colors`}
       style={isPublicLanding ? { backgroundColor: 'transparent' } : undefined}
     >
@@ -981,5 +995,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
