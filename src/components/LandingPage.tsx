@@ -4,6 +4,12 @@ import WindRippleBackground from './WindRippleBackground';
 import paddyFieldHero from '../assets/paddy-field-hero.jpg';
 import { Language } from '../types';
 import {
+  FarmerCharacter,
+  WholesalerCharacter,
+  RetailerCharacter,
+  ConsumerCharacter,
+} from './illustrations/RoleCharacters';
+import {
   Sprout,
   Briefcase,
   Store,
@@ -27,6 +33,26 @@ interface LandingPageProps {
 
 const HERO_SPRING = { type: 'spring' as const, stiffness: 260, damping: 24 };
 const CARD_VIEWPORT = { once: true, amount: 0.15 as const };
+const ROLE_VIEWPORT = { once: true, amount: 0.2 as const };
+
+const roleGridVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.14,
+    },
+  },
+};
+
+const roleCardVariants = {
+  hidden: { opacity: 0, y: 26, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring' as const, stiffness: 270, damping: 22 },
+  },
+};
 
 const ecosystemListVariants = {
   hidden: {},
@@ -183,6 +209,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="text-[11px] bg-emerald-100/75 text-emerald-900 border border-emerald-400/40 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-400/25 px-2.5 py-0.5 rounded-full font-semibold">
                   {isBn ? 'কৃষি বাণিজ্য প্ল্যাটফর্ম' : 'Agri Trade Platform'}
                 </span>
+              </div>
+
+              {/* Welcoming Animated Farmer Accent */}
+              <div className="flex items-center gap-3 pt-4 pb-1 px-2 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/10 border border-emerald-500/15">
+                <FarmerCharacter language={language} size="md" className="shrink-0" />
+                <div className="text-left space-y-1">
+                  <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full">
+                    {isBn ? 'কৃষকের হাসি • সরাসরি বাজার' : 'Direct from Growers'}
+                  </span>
+                  <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                    {isBn ? 'মাঠের ফসল এবার সরাসরি সঠিক দামে!' : 'Fresh harvests, fair value without middlemen!'}
+                  </p>
+                </div>
               </div>
 
               {/* Informational Pillars Showcase */}
@@ -412,13 +451,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <motion.div
+          variants={roleGridVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={ROLE_VIEWPORT}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+        >
           {/* Role 1: Farmer */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={CARD_VIEWPORT}
-            transition={{ ...HERO_SPRING, delay: 0.05 }}
+            variants={roleCardVariants}
             whileHover={{ y: -5 }}
             whileTap={{ scale: 0.98 }}
             className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
@@ -431,6 +473,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/30">
                   {isBn ? 'কৃষক' : 'Farmer'}
                 </span>
+              </div>
+              <div className="pt-7 pb-1 flex justify-center">
+                <FarmerCharacter language={language} size="md" />
               </div>
               <h3 className="font-black text-slate-900 dark:text-white text-lg">
                 {isBn ? 'কৃষক (Farmer)' : 'For Farmers'}
@@ -463,10 +508,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Role 2: Wholesaler */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={CARD_VIEWPORT}
-            transition={{ ...HERO_SPRING, delay: 0.13 }}
+            variants={roleCardVariants}
             whileHover={{ y: -5 }}
             whileTap={{ scale: 0.98 }}
             className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
@@ -479,6 +521,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100/90 text-blue-800 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-400/30">
                   {isBn ? 'পাইকার' : 'Wholesaler'}
                 </span>
+              </div>
+              <div className="pt-7 pb-1 flex justify-center">
+                <WholesalerCharacter language={language} size="md" />
               </div>
               <h3 className="font-black text-slate-900 dark:text-white text-lg">
                 {isBn ? 'পাইকার (Wholesaler)' : 'For Wholesalers'}
@@ -511,10 +556,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Role 3: Retailer */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={CARD_VIEWPORT}
-            transition={{ ...HERO_SPRING, delay: 0.21 }}
+            variants={roleCardVariants}
             whileHover={{ y: -5 }}
             whileTap={{ scale: 0.98 }}
             className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
@@ -527,6 +569,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/30">
                   {isBn ? 'খুচরা বিক্রেতা' : 'Retailer'}
                 </span>
+              </div>
+              <div className="pt-7 pb-1 flex justify-center">
+                <RetailerCharacter language={language} size="md" />
               </div>
               <h3 className="font-black text-slate-900 dark:text-white text-lg">
                 {isBn ? 'খুচরা বিক্রেতা (Retailer)' : 'For Retailers'}
@@ -559,10 +604,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Role 4: Consumer */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={CARD_VIEWPORT}
-            transition={{ ...HERO_SPRING, delay: 0.29 }}
+            variants={roleCardVariants}
             whileHover={{ y: -5 }}
             whileTap={{ scale: 0.98 }}
             className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
@@ -575,6 +617,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-200 dark:border-purple-400/30">
                   {isBn ? 'ভোক্তা' : 'Consumer'}
                 </span>
+              </div>
+              <div className="pt-7 pb-1 flex justify-center">
+                <ConsumerCharacter language={language} size="md" />
               </div>
               <h3 className="font-black text-slate-900 dark:text-white text-lg">
                 {isBn ? 'ভোক্তা (Consumer)' : 'For Consumers'}
@@ -604,7 +649,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </motion.div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ── HOW IT WORKS (সহজ ৩টি ধাপে আমার হাট) ── */}
@@ -625,6 +670,84 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
             {isBn ? 'কোনো জটিলতা ছাড়াই মাত্র ৩টি সহজ ধাপে কৃষিপণ্য কেনাবেচা করুন।' : 'Start buying or selling verified agricultural produce in minutes.'}
           </p>
+        </div>
+
+        {/* Animated 4-Tier Supply Chain Character Strip */}
+        <div className="glass-nested rounded-2xl bg-white/55 dark:bg-emerald-950/40 border border-emerald-500/20 px-4 py-4">
+          <div className="flex items-center justify-between gap-1 sm:gap-3 max-w-3xl mx-auto">
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <FarmerCharacter language={language} size="sm" showSpeechOnHover={false} />
+              <span className="text-[10px] sm:text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                {isBn ? 'কৃষক' : 'Farmer'}
+              </span>
+            </div>
+
+            <svg className="flex-1 h-4 min-w-[20px]" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+              <motion.line
+                x1="2"
+                y1="6"
+                x2="98"
+                y2="6"
+                stroke="#10b981"
+                strokeWidth="2.5"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+                animate={{ strokeDashoffset: [24, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
+
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <WholesalerCharacter language={language} size="sm" showSpeechOnHover={false} />
+              <span className="text-[10px] sm:text-xs font-extrabold text-blue-800 dark:text-blue-300">
+                {isBn ? 'পাইকার' : 'Wholesaler'}
+              </span>
+            </div>
+
+            <svg className="flex-1 h-4 min-w-[20px]" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+              <motion.line
+                x1="2"
+                y1="6"
+                x2="98"
+                y2="6"
+                stroke="#38bdf8"
+                strokeWidth="2.5"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+                animate={{ strokeDashoffset: [24, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
+
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <RetailerCharacter language={language} size="sm" showSpeechOnHover={false} />
+              <span className="text-[10px] sm:text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                {isBn ? 'খুচরা' : 'Retailer'}
+              </span>
+            </div>
+
+            <svg className="flex-1 h-4 min-w-[20px]" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+              <motion.line
+                x1="2"
+                y1="6"
+                x2="98"
+                y2="6"
+                stroke="#f59e0b"
+                strokeWidth="2.5"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+                animate={{ strokeDashoffset: [24, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
+
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <ConsumerCharacter language={language} size="sm" showSpeechOnHover={false} />
+              <span className="text-[10px] sm:text-xs font-extrabold text-purple-800 dark:text-purple-300">
+                {isBn ? 'ভোক্তা' : 'Consumer'}
+              </span>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
