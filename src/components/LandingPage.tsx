@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import WindRippleBackground from './WindRippleBackground';
 import paddyFieldHero from '../assets/paddy-field-hero.jpg';
 import { Language } from '../types';
@@ -24,6 +25,29 @@ interface LandingPageProps {
   onOpenAuth: (mode?: 'login' | 'register', role?: 'farmer' | 'wholesaler' | 'retailer' | 'consumer') => void;
 }
 
+const HERO_SPRING = { type: 'spring' as const, stiffness: 260, damping: 24 };
+const CARD_VIEWPORT = { once: true, amount: 0.15 as const };
+
+const ecosystemListVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.22,
+    },
+  },
+};
+
+const ecosystemItemVariants = {
+  hidden: { opacity: 0, y: 18, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring' as const, stiffness: 280, damping: 22 },
+  },
+};
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   language,
   onOpenAuth,
@@ -32,7 +56,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const bgContainerRef = React.useRef<HTMLDivElement | null>(null);
 
   return (
-    <div className="relative isolate w-full space-y-12 sm:space-y-16 pb-12 scroll-smooth">
+    <MotionConfig reducedMotion="user">
+    <div className="relative isolate w-full overflow-x-hidden space-y-12 sm:space-y-16 pb-12 scroll-smooth">
       {/* ── FIXED GLOBAL PARALLAX PADDY-FIELD BACKGROUND (Visible in BOTH Light & Dark modes) ── */}
       <div
         ref={bgContainerRef}
@@ -51,7 +76,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="relative z-10 pt-2 sm:pt-4">
         <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Core Value Proposition & Primary CTA in Frosted Glass */}
-          <div className="lg:col-span-7 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6 text-center lg:text-left transition-all duration-300">
+          <motion.div
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={HERO_SPRING}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.99 }}
+            className="lg:col-span-7 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6 text-center lg:text-left transition-all duration-300"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-400/50 text-emerald-900 dark:bg-emerald-900/55 dark:border-emerald-400/35 dark:text-emerald-200 text-xs font-bold tracking-wide shadow-xs backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
               <span>{isBn ? 'ডিজিটাল কৃষি প্ল্যাটফর্ম • আমার হাট' : 'Digital Agri Platform • Amar Haat'}</span>
@@ -105,29 +137,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             {/* ── PROMINENT "GET STARTED / নিবন্ধন করুন" CTA ── */}
             <div className="pt-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={() => onOpenAuth('register')}
-                className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 dark:text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-3 group border border-emerald-500/40 dark:border-emerald-300/40"
+                className="cta-shimmer w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 dark:text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-3 group border border-emerald-500/40 dark:border-emerald-300/40"
               >
                 <span>{isBn ? 'নিবন্ধন করুন / শুরু করুন' : 'Get Started / Register Now'}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={() => onOpenAuth('login')}
                 className="w-full sm:w-auto px-6 py-4 bg-white/70 hover:bg-white/90 text-slate-900 border border-emerald-900/15 hover:border-emerald-500/40 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 dark:hover:border-emerald-300/50 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <LogIn className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
                 <span>{isBn ? 'লগইন করুন (Sign In)' : 'Sign In'}</span>
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column: Clean Informational Value Overview in Frosted Glass */}
           <div className="lg:col-span-5">
-            <div className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 sm:p-6 space-y-4 transition-all duration-300">
+            <motion.div
+              initial={{ opacity: 0, y: 28, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ ...HERO_SPRING, delay: 0.15 }}
+              whileHover={{ y: -5 }}
+              className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 sm:p-6 space-y-4 transition-all duration-300"
+            >
               <div className="flex items-center justify-between border-b border-emerald-900/15 dark:border-emerald-200/15 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 rounded-lg bg-emerald-100/85 text-emerald-800 border border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/35">
@@ -143,9 +187,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               {/* Informational Pillars Showcase */}
-              <div className="space-y-3">
-                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 transition-all duration-300">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100/90 border border-emerald-400/50 text-emerald-900 dark:bg-emerald-500/25 dark:border-emerald-400/40 dark:text-emerald-200 flex items-center justify-center shrink-0 font-bold text-sm">
+              <motion.div
+                variants={ecosystemListVariants}
+                initial="hidden"
+                animate="visible"
+                className="space-y-3"
+              >
+                <motion.div
+                  variants={ecosystemItemVariants}
+                  whileHover={{ x: 4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 active:bg-white/80 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 dark:active:bg-emerald-950/75 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 transition-all duration-300"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100/90 border border-emerald-400/50 text-emerald-900 dark:bg-emerald-500/25 dark:border-emerald-400/40 dark:text-emerald-200 flex items-center justify-center shrink-0 font-bold text-sm transition-transform duration-300 group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(16,185,129,0.4)]">
                     ১
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -158,10 +212,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         : 'Direct connection eliminates third-party commission and arat syndicate exploitation.'}
                     </p>
                   </div>
-                </div>
+                </motion.div>
 
-                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-teal-400/20 dark:hover:border-teal-300/50 transition-all duration-300">
-                  <div className="w-8 h-8 rounded-lg bg-sky-100/90 border border-sky-400/50 text-sky-900 dark:bg-sky-500/25 dark:border-sky-400/40 dark:text-sky-200 flex items-center justify-center shrink-0 font-bold text-sm">
+                <motion.div
+                  variants={ecosystemItemVariants}
+                  whileHover={{ x: 4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 active:bg-white/80 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 dark:active:bg-emerald-950/75 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-teal-400/20 dark:hover:border-teal-300/50 transition-all duration-300"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-sky-100/90 border border-sky-400/50 text-sky-900 dark:bg-sky-500/25 dark:border-sky-400/40 dark:text-sky-200 flex items-center justify-center shrink-0 font-bold text-sm transition-transform duration-300 group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(56,189,248,0.4)]">
                     ২
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -174,10 +233,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         : 'Open, mutually agreed pricing gives growers fair remuneration for their hard work.'}
                     </p>
                   </div>
-                </div>
+                </motion.div>
 
-                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-300/50 transition-all duration-300">
-                  <div className="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-400/50 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/40 dark:text-amber-200 flex items-center justify-center shrink-0 font-bold text-sm">
+                <motion.div
+                  variants={ecosystemItemVariants}
+                  whileHover={{ x: 4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 active:bg-white/80 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 dark:active:bg-emerald-950/75 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-300/50 transition-all duration-300"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-400/50 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/40 dark:text-amber-200 flex items-center justify-center shrink-0 font-bold text-sm transition-transform duration-300 group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(251,191,36,0.4)]">
                     ৩
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -190,25 +254,34 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         : 'AI-assisted leaf disease diagnosis and treatment guidance whenever needed.'}
                     </p>
                   </div>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
 
               {/* Informational Card CTA */}
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={() => onOpenAuth('register')}
-                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="cta-shimmer w-full py-3 bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <span>{isBn ? 'বিনামূল্যে অ্যাকাউন্ট তৈরি করুন' : 'Create Free Account Today'}</span>
                 <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* ── CORE VALUE PROPOSITIONS (কেন আমার হাট?) ── */}
-      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300">
+      <motion.section
+        initial={{ opacity: 0, y: 28, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={CARD_VIEWPORT}
+        transition={HERO_SPRING}
+        className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300"
+      >
         <div className="text-center max-w-3xl mx-auto space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100/80 border border-emerald-400/50 dark:text-amber-200 dark:bg-emerald-900/55 dark:border-emerald-400/35 px-3.5 py-1 rounded-full backdrop-blur-md">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-300" />
@@ -226,7 +299,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Proposition 1 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.05 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3"
+          >
             <div className="w-12 h-12 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300 flex items-center justify-center font-black">
               <Sprout className="w-6 h-6" />
             </div>
@@ -238,10 +319,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'মাঠের কৃষক সরাসরি পাইকারের সাথে যুক্ত হন। কোনো মধ্যস্বত্বভোগী সিন্ডিকেট বা অসাধু ফড়িয়া নেই, ফলে কৃষক পান সর্বোচ্চ মুনাফা।'
                 : 'Direct connection between cultivators and verified arat buyers eliminates extortionate third-party broker cuts.'}
             </p>
-          </div>
+          </motion.div>
 
           {/* Proposition 2 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-sky-400/20 dark:hover:border-sky-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.13 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-sky-400/20 dark:hover:border-sky-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3"
+          >
             <div className="w-12 h-12 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/35 dark:text-blue-300 flex items-center justify-center font-black">
               <HeartHandshake className="w-6 h-6" />
             </div>
@@ -253,10 +342,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'কোনো জোরজবরদস্তি বা গোপন সিন্ডিকেট ছাড়াই উভয় পক্ষের সম্মতিতে ন্যায্য দর নির্ধারণের পূর্ণ স্বাধীনতা।'
                 : 'Both parties negotiate openly and agree on mutually beneficial rates without syndicate pressure.'}
             </p>
-          </div>
+          </motion.div>
 
           {/* Proposition 3 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.21 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3"
+          >
             <div className="w-12 h-12 rounded-xl bg-rose-100/90 border border-rose-300/80 text-rose-700 dark:bg-rose-500/20 dark:border-rose-400/35 dark:text-rose-300 flex items-center justify-center font-black">
               <Award className="w-6 h-6" />
             </div>
@@ -268,10 +365,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'আক্রান্ত পাতার ছবি আপলোড করলেই কৃত্রিম বুদ্ধিমত্তা তাৎক্ষণিক রোগ নির্ণয় করে এবং সঠিক সমাধান বাতলে দেয়।'
                 : 'Instant plant disease diagnosis and verified remedies powered by intelligent agronomy algorithms.'}
             </p>
-          </div>
+          </motion.div>
 
           {/* Proposition 4 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-purple-500/20 hover:border-purple-500/50 dark:border-purple-400/20 dark:hover:border-purple-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.29 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-purple-500/20 hover:border-purple-500/50 dark:border-purple-400/20 dark:hover:border-purple-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3"
+          >
             <div className="w-12 h-12 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/35 dark:text-purple-300 flex items-center justify-center font-black">
               <PhoneCall className="w-6 h-6" />
             </div>
@@ -283,13 +388,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'অ্যাপের ভেতর থেকেই এক ক্লিকে পছন্দের পাইকার বা কৃষকের সাথে কথা বলুন এবং তাৎক্ষণিক চুক্তি নিশ্চিত করুন।'
                 : 'Connect directly via instant phone calling or chat to negotiate terms and finalize procurement.'}
             </p>
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* ── FOR EVERY ROLE SECTION (৪টি অনুমোদিত ভূমিকা) ── */}
       <section className="relative z-10 space-y-6">
-        <div className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-2 transition-all duration-300">
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={CARD_VIEWPORT}
+          transition={HERO_SPRING}
+          className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-2 transition-all duration-300"
+        >
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/85 border border-amber-400/50 dark:text-amber-200 dark:bg-amber-950/55 dark:border-amber-400/35 px-3.5 py-1 rounded-full">
             <Users className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
             <span>{isBn ? 'সবার জন্য সহজ প্ল্যাটফর্ম' : 'Tailored Roles'}</span>
@@ -300,11 +411,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
             {isBn ? 'কৃষক, পাইকার, খুচরা বিক্রেতা ও ভোক্তা — সবার জন্য রয়েছে সুনির্দিষ্ট সুযোগ।' : 'Empowering four authorized roles with dedicated tools and direct market access.'}
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Role 1: Farmer */}
-          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.05 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300">
@@ -341,10 +460,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>{isBn ? 'কৃষক হিসেবে শুরু করুন' : 'Register as Farmer'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
+          </motion.div>
 
           {/* Role 2: Wholesaler */}
-          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.13 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/30 dark:text-blue-300">
@@ -381,10 +508,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>{isBn ? 'পাইকার হিসেবে শুরু করুন' : 'Register as Wholesaler'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
+          </motion.div>
 
           {/* Role 3: Retailer */}
-          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.21 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-amber-100/90 border border-amber-300/80 text-amber-700 dark:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300">
@@ -421,10 +556,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>{isBn ? 'খুচরা বিক্রেতা হিসেবে শুরু' : 'Register as Retailer'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
+          </motion.div>
 
           {/* Role 4: Consumer */}
-          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.29 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/30 dark:text-purple-300">
@@ -461,12 +604,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>{isBn ? 'ভোক্তা হিসেবে শুরু করুন' : 'Register as Consumer'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ── HOW IT WORKS (সহজ ৩টি ধাপে আমার হাট) ── */}
-      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300">
+      <motion.section
+        initial={{ opacity: 0, y: 28, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={CARD_VIEWPORT}
+        transition={HERO_SPRING}
+        className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300"
+      >
         <div className="text-center max-w-xl mx-auto space-y-2">
           <span className="inline-block text-xs font-bold text-amber-900 bg-amber-100/85 border border-amber-400/50 dark:text-amber-300 dark:bg-amber-950/55 dark:border-amber-400/35 px-3 py-1 rounded-full uppercase tracking-widest">
             {isBn ? 'সহজ ও নিরাপদ প্রক্রিয়া' : 'Seamless 3-Step Process'}
@@ -481,7 +630,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
           {/* Step 1 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.06 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300"
+          >
             <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ১
             </div>
@@ -493,10 +650,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'মোবাইল নম্বর ও নিজের ভূমিকা (কৃষক বা পাইকার) নির্বাচন করে মাত্র ১ মিনিটে অ্যাকাউন্ট তৈরি করুন।'
                 : 'Sign up in under 60 seconds with your mobile number and select your designated role.'}
             </p>
-          </div>
+          </motion.div>
 
           {/* Step 2 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.14 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300"
+          >
             <div className="w-10 h-10 rounded-full bg-amber-500 text-slate-950 dark:bg-amber-400 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ২
             </div>
@@ -508,10 +673,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'কৃষক ফসলের বিবরণ দিয়ে তালিকাভুক্ত করবেন এবং পাইকাররা সরাসরি নিজেদের চাহিদা ও অফার জানাবেন।'
                 : 'Farmers publish crop volume and expected rate; wholesalers broadcast procurement demands.'}
             </p>
-          </div>
+          </motion.div>
 
           {/* Step 3 */}
-          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-teal-500/20 hover:border-teal-500/50 dark:border-teal-400/20 dark:hover:border-teal-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
+          <motion.div
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={CARD_VIEWPORT}
+            transition={{ ...HERO_SPRING, delay: 0.22 }}
+            whileHover={{ y: -5 }}
+            whileTap={{ scale: 0.98 }}
+            className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-teal-500/20 hover:border-teal-500/50 dark:border-teal-400/20 dark:hover:border-teal-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300"
+          >
             <div className="w-10 h-10 rounded-full bg-teal-600 text-white dark:bg-teal-400 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ৩
             </div>
@@ -523,24 +696,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ? 'সরাসরি ফোন বা চ্যাটে কথা বলে দরদাম চূড়ান্ত করে নিরাপদে ডেলিভারি ও লেনদেন সম্পন্ন করুন।'
                 : 'Connect via instant calling or chat, agree on terms, and complete verified dispatch.'}
             </p>
-          </div>
+          </motion.div>
         </div>
 
         {/* Center CTA */}
         <div className="text-center pt-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 24 }}
             onClick={() => onOpenAuth('register')}
-            className="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg hover:scale-102 transition-all cursor-pointer inline-flex items-center gap-2"
+            className="cta-shimmer px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 font-black text-sm sm:text-base rounded-2xl shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <span>{isBn ? 'নিবন্ধন করুন / শুরু করুন' : 'Create Free Account Today'}</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </motion.button>
         </div>
-      </section>
+      </motion.section>
 
       {/* ── BIG BOTTOM CALL TO ACTION BANNER (Luxury Glassmorphic) ── */}
-      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-8 sm:p-12 text-center space-y-6 overflow-hidden transition-all duration-300">
+      <motion.section
+        initial={{ opacity: 0, y: 28, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={CARD_VIEWPORT}
+        transition={HERO_SPRING}
+        className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-8 sm:p-12 text-center space-y-6 overflow-hidden transition-all duration-300"
+      >
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/85 text-emerald-900 border border-emerald-400/50 dark:bg-emerald-900/55 dark:text-emerald-200 dark:border-emerald-400/35 text-xs font-bold">
             <Award className="w-4 h-4 text-amber-600 dark:text-amber-300" />
@@ -560,29 +742,39 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={() => onOpenAuth('register')}
-              className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 dark:text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-lg hover:shadow-xl hover:scale-102 active:scale-98 transition-all cursor-pointer flex items-center justify-center gap-2 border border-emerald-500/40 dark:border-emerald-300/40"
+              className="cta-shimmer w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white dark:from-emerald-500 dark:to-teal-500 dark:hover:from-emerald-400 dark:hover:to-teal-400 dark:text-slate-950 font-black text-base sm:text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 border border-emerald-500/40 dark:border-emerald-300/40"
             >
               <span>{isBn ? 'নিবন্ধন করুন / শুরু করুন' : 'Get Started / Register'}</span>
               <ArrowRight className="w-5 h-5" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
               onClick={() => onOpenAuth('login')}
               className="w-full sm:w-auto px-6 py-4 bg-white/70 hover:bg-white/90 text-slate-900 border border-emerald-900/15 hover:border-emerald-500/40 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 dark:hover:border-emerald-300/50 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <span>{isBn ? 'লগইন করুন (Sign In)' : 'Sign In'}</span>
-            </button>
+            </motion.button>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* ── GLASSMORPHIC PUBLIC FOOTER (Themed Light & Dark) ── */}
-      <div
+      <motion.div
         role="contentinfo"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={CARD_VIEWPORT}
+        transition={HERO_SPRING}
         className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 text-xs text-slate-700 dark:text-slate-200 space-y-4 transition-all duration-300"
       >
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
@@ -617,7 +809,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="text-center text-[11px] text-slate-600 dark:text-slate-300 border-t border-emerald-900/10 dark:border-white/10 pt-4">
           © {new Date().getFullYear()} {isBn ? 'আমার হাট • সর্বস্বত্ব সংরক্ষিত।' : 'Amar Haat • All rights reserved.'}
         </div>
-      </div>
+      </motion.div>
     </div>
+    </MotionConfig>
   );
 };
