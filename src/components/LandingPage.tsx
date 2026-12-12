@@ -43,16 +43,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           containerRef={bgContainerRef}
           src={paddyFieldHero}
           perturbation={0.009}
-          overlayClassName="bg-gradient-to-b from-black/15 via-emerald-950/15 to-black/25 dark:from-black/50 dark:via-emerald-950/45 dark:to-black/60"
+          overlayClassName="bg-gradient-to-b from-black/10 via-emerald-950/10 to-black/20 dark:from-emerald-950/35 dark:via-black/30 dark:to-emerald-950/45"
         />
       </div>
 
-      {/* ── HERO SECTION (Transparent over fixed paddy field, themed glassmorphic panels) ── */}
+      {/* ── HERO SECTION (Transparent over fixed paddy field, luxury frosted glass panels) ── */}
       <section className="relative z-10 pt-2 sm:pt-4">
         <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Core Value Proposition & Primary CTA in Frosted Glass */}
-          <div className="lg:col-span-7 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6 text-center lg:text-left transition-colors">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-300 text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-500/30 dark:text-emerald-200 text-xs font-bold tracking-wide shadow-xs backdrop-blur-xs">
+          <div className="lg:col-span-7 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 lg:p-10 space-y-6 text-center lg:text-left transition-all duration-300">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-400/50 text-emerald-900 dark:bg-emerald-900/55 dark:border-emerald-400/35 dark:text-emerald-200 text-xs font-bold tracking-wide shadow-xs backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" />
               <span>{isBn ? 'ডিজিটাল কৃষি প্ল্যাটফর্ম • আমার হাট' : 'Digital Agri Platform • Amar Haat'}</span>
             </div>
@@ -117,7 +117,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
-                className="w-full sm:w-auto px-6 py-4 bg-white/90 hover:bg-white text-slate-900 border border-slate-300 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="w-full sm:w-auto px-6 py-4 bg-white/70 hover:bg-white/90 text-slate-900 border border-emerald-900/15 hover:border-emerald-500/40 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 dark:hover:border-emerald-300/50 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <LogIn className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
                 <span>{isBn ? 'লগইন করুন (Sign In)' : 'Sign In'}</span>
@@ -127,25 +127,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Right Column: Clean Informational Value Overview in Frosted Glass */}
           <div className="lg:col-span-5">
-            <div className="bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-5 sm:p-6 space-y-4 transition-colors">
-              <div className="flex items-center justify-between border-b border-emerald-900/10 dark:border-white/10 pb-3">
+            <div className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 sm:p-6 space-y-4 transition-all duration-300">
+              <div className="flex items-center justify-between border-b border-emerald-900/15 dark:border-emerald-200/15 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-emerald-100/90 text-emerald-700 border border-emerald-300/80 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30">
+                  <span className="p-1.5 rounded-lg bg-emerald-100/85 text-emerald-800 border border-emerald-400/40 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/35">
                     <Sprout className="w-4 h-4" />
                   </span>
-                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider">
                     {isBn ? 'আমার হাট ইকোসিস্টেম' : 'Amar Haat Ecosystem'}
                   </span>
                 </div>
-                <span className="text-[11px] bg-emerald-100/80 text-emerald-800 border border-emerald-300/80 dark:bg-white/10 dark:text-slate-200 dark:border-white/10 px-2.5 py-0.5 rounded-full font-semibold">
+                <span className="text-[11px] bg-emerald-100/75 text-emerald-900 border border-emerald-400/40 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-400/25 px-2.5 py-0.5 rounded-full font-semibold">
                   {isBn ? 'কৃষি বাণিজ্য প্ল্যাটফর্ম' : 'Agri Trade Platform'}
                 </span>
               </div>
 
               {/* Informational Pillars Showcase */}
               <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50/85 dark:bg-slate-900/75 backdrop-blur-xs border border-emerald-900/10 dark:border-white/10">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300 flex items-center justify-center shrink-0 font-bold text-sm">
+                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 transition-all duration-300">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100/90 border border-emerald-400/50 text-emerald-900 dark:bg-emerald-500/25 dark:border-emerald-400/40 dark:text-emerald-200 flex items-center justify-center shrink-0 font-bold text-sm">
                     ১
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -160,8 +160,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-blue-50/80 dark:bg-slate-900/75 backdrop-blur-xs border border-blue-900/10 dark:border-white/10">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 border border-blue-300 text-blue-800 dark:bg-blue-500/20 dark:border-blue-400/30 dark:text-blue-300 flex items-center justify-center shrink-0 font-bold text-sm">
+                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-teal-400/20 dark:hover:border-teal-300/50 transition-all duration-300">
+                  <div className="w-8 h-8 rounded-lg bg-sky-100/90 border border-sky-400/50 text-sky-900 dark:bg-sky-500/25 dark:border-sky-400/40 dark:text-sky-200 flex items-center justify-center shrink-0 font-bold text-sm">
                     ২
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -176,8 +176,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-purple-50/80 dark:bg-slate-900/75 backdrop-blur-xs border border-purple-900/10 dark:border-white/10">
-                  <div className="w-8 h-8 rounded-lg bg-purple-100 border border-purple-300 text-purple-800 dark:bg-purple-500/20 dark:border-purple-400/30 dark:text-purple-300 flex items-center justify-center shrink-0 font-bold text-sm">
+                <div className="glass-nested flex items-start gap-3 p-3.5 rounded-xl bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-300/50 transition-all duration-300">
+                  <div className="w-8 h-8 rounded-lg bg-amber-100/90 border border-amber-400/50 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/40 dark:text-amber-200 flex items-center justify-center shrink-0 font-bold text-sm">
                     ৩
                   </div>
                   <div className="text-xs space-y-0.5">
@@ -208,10 +208,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ── CORE VALUE PROPOSITIONS (কেন আমার হাট?) ── */}
-      <section className="relative z-10 space-y-8">
-        <div className="bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 sm:p-8 text-center max-w-3xl mx-auto space-y-2.5 transition-colors">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300 dark:text-emerald-200 dark:bg-emerald-950/70 dark:border-emerald-500/30 px-3.5 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
+      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300">
+        <div className="text-center max-w-3xl mx-auto space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-100/80 border border-emerald-400/50 dark:text-amber-200 dark:bg-emerald-900/55 dark:border-emerald-400/35 px-3.5 py-1 rounded-full backdrop-blur-md">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-300" />
             <span>{isBn ? 'কৃষি বাণিজ্য সুরক্ষা' : 'Agri Trade Protection'}</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -226,8 +226,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Proposition 1 */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 transition-all space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300 flex items-center justify-center font-black">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300 flex items-center justify-center font-black">
               <Sprout className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
@@ -241,8 +241,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Proposition 2 */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 transition-all space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/30 dark:text-blue-300 flex items-center justify-center font-black">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-sky-500/20 hover:border-sky-500/50 dark:border-sky-400/20 dark:hover:border-sky-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/35 dark:text-blue-300 flex items-center justify-center font-black">
               <HeartHandshake className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
@@ -256,8 +256,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Proposition 3 */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 transition-all space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-rose-100/90 border border-rose-300/80 text-rose-700 dark:bg-rose-500/20 dark:border-rose-400/30 dark:text-rose-300 flex items-center justify-center font-black">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-rose-100/90 border border-rose-300/80 text-rose-700 dark:bg-rose-500/20 dark:border-rose-400/35 dark:text-rose-300 flex items-center justify-center font-black">
               <Award className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
@@ -271,8 +271,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Proposition 4 */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 transition-all space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/30 dark:text-purple-300 flex items-center justify-center font-black">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 backdrop-blur-md border border-purple-500/20 hover:border-purple-500/50 dark:border-purple-400/20 dark:hover:border-purple-400/50 rounded-2xl p-6 transition-all duration-300 space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/35 dark:text-purple-300 flex items-center justify-center font-black">
               <PhoneCall className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
@@ -289,8 +289,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* ── FOR EVERY ROLE SECTION (৪টি অনুমোদিত ভূমিকা) ── */}
       <section className="relative z-10 space-y-6">
-        <div className="bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-2 transition-colors">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-100/90 border border-amber-300 dark:text-amber-200 dark:bg-amber-950/70 dark:border-amber-500/30 px-3.5 py-1 rounded-full">
+        <div className="glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-2 transition-all duration-300">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/85 border border-amber-400/50 dark:text-amber-200 dark:bg-amber-950/55 dark:border-amber-400/35 px-3.5 py-1 rounded-full">
             <Users className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
             <span>{isBn ? 'সবার জন্য সহজ প্ল্যাটফর্ম' : 'Tailored Roles'}</span>
           </div>
@@ -304,7 +304,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Role 1: Farmer */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 hover:border-emerald-500/60 dark:border-white/15 dark:hover:border-emerald-400/50 shadow-lg dark:shadow-xl rounded-2xl p-5 transition-all flex flex-col justify-between space-y-4">
+          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300">
@@ -344,7 +344,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Role 2: Wholesaler */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 hover:border-blue-500/60 dark:border-white/15 dark:hover:border-blue-400/50 shadow-lg dark:shadow-xl rounded-2xl p-5 transition-all flex flex-col justify-between space-y-4">
+          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/30 dark:text-blue-300">
@@ -384,7 +384,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Role 3: Retailer */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 hover:border-amber-500/60 dark:border-white/15 dark:hover:border-amber-400/50 shadow-lg dark:shadow-xl rounded-2xl p-5 transition-all flex flex-col justify-between space-y-4">
+          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-amber-100/90 border border-amber-300/80 text-amber-700 dark:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300">
@@ -424,7 +424,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Role 4: Consumer */}
-          <div className="bg-white/90 hover:bg-white/95 dark:bg-slate-950/80 dark:hover:bg-slate-950/90 backdrop-blur-md border border-emerald-900/15 hover:border-purple-500/60 dark:border-white/15 dark:hover:border-purple-400/50 shadow-lg dark:shadow-xl rounded-2xl p-5 transition-all flex flex-col justify-between space-y-4">
+          <div className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="p-2.5 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/30 dark:text-purple-300">
@@ -466,9 +466,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ── HOW IT WORKS (সহজ ৩টি ধাপে আমার হাট) ── */}
-      <section className="relative z-10 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 sm:p-10 space-y-8 transition-colors">
+      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-10 space-y-8 transition-all duration-300">
         <div className="text-center max-w-xl mx-auto space-y-2">
-          <span className="inline-block text-xs font-bold text-amber-800 bg-amber-100/90 border border-amber-300 dark:text-amber-300 dark:bg-amber-950/60 dark:border-amber-500/30 px-3 py-1 rounded-full uppercase tracking-widest">
+          <span className="inline-block text-xs font-bold text-amber-900 bg-amber-100/85 border border-amber-400/50 dark:text-amber-300 dark:bg-amber-950/55 dark:border-amber-400/35 px-3 py-1 rounded-full uppercase tracking-widest">
             {isBn ? 'সহজ ও নিরাপদ প্রক্রিয়া' : 'Seamless 3-Step Process'}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -481,7 +481,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
           {/* Step 1 */}
-          <div className="bg-emerald-50/85 dark:bg-slate-900/80 border border-emerald-900/10 dark:border-white/15 rounded-2xl p-6 space-y-3 relative backdrop-blur-md shadow-md">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-emerald-500/20 hover:border-emerald-500/50 dark:border-emerald-400/20 dark:hover:border-emerald-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
             <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ১
             </div>
@@ -496,7 +496,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Step 2 */}
-          <div className="bg-amber-50/80 dark:bg-slate-900/80 border border-amber-900/10 dark:border-white/15 rounded-2xl p-6 space-y-3 relative backdrop-blur-md shadow-md">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-amber-500/20 hover:border-amber-500/50 dark:border-amber-400/20 dark:hover:border-amber-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
             <div className="w-10 h-10 rounded-full bg-amber-500 text-slate-950 dark:bg-amber-400 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ২
             </div>
@@ -511,7 +511,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Step 3 */}
-          <div className="bg-teal-50/80 dark:bg-slate-900/80 border border-teal-900/10 dark:border-white/15 rounded-2xl p-6 space-y-3 relative backdrop-blur-md shadow-md">
+          <div className="glass-nested bg-white/60 hover:bg-white/75 dark:bg-emerald-950/45 dark:hover:bg-emerald-950/65 border border-teal-500/20 hover:border-teal-500/50 dark:border-teal-400/20 dark:hover:border-teal-400/50 rounded-2xl p-6 space-y-3 relative backdrop-blur-md transition-all duration-300">
             <div className="w-10 h-10 rounded-full bg-teal-600 text-white dark:bg-teal-400 dark:text-slate-950 font-black text-base flex items-center justify-center shadow-md">
               ৩
             </div>
@@ -539,10 +539,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* ── BIG BOTTOM CALL TO ACTION BANNER (Themed Glassmorphic) ── */}
-      <section className="relative z-10 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-8 sm:p-12 text-center space-y-6 overflow-hidden transition-colors">
+      {/* ── BIG BOTTOM CALL TO ACTION BANNER (Luxury Glassmorphic) ── */}
+      <section className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-8 sm:p-12 text-center space-y-6 overflow-hidden transition-all duration-300">
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/90 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-500/30 text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/85 text-emerald-900 border border-emerald-400/50 dark:bg-emerald-900/55 dark:text-emerald-200 dark:border-emerald-400/35 text-xs font-bold">
             <Award className="w-4 h-4 text-amber-600 dark:text-amber-300" />
             <span>{isBn ? 'বাংলাদেশ কৃষি প্ল্যাটফর্ম' : 'Bangladesh Agri Platform'}</span>
           </div>
@@ -572,7 +572,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth('login')}
-              className="w-full sm:w-auto px-6 py-4 bg-white/90 hover:bg-white text-slate-900 border border-slate-300 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className="w-full sm:w-auto px-6 py-4 bg-white/70 hover:bg-white/90 text-slate-900 border border-emerald-900/15 hover:border-emerald-500/40 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-white/25 dark:hover:border-emerald-300/50 backdrop-blur-md rounded-2xl font-bold text-sm sm:text-base transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <span>{isBn ? 'লগইন করুন (Sign In)' : 'Sign In'}</span>
             </button>
@@ -583,7 +583,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ── GLASSMORPHIC PUBLIC FOOTER (Themed Light & Dark) ── */}
       <div
         role="contentinfo"
-        className="relative z-10 bg-white/90 dark:bg-slate-950/80 backdrop-blur-md border border-emerald-900/15 dark:border-white/15 shadow-lg dark:shadow-xl rounded-2xl p-6 sm:p-8 text-xs text-slate-700 dark:text-slate-200 space-y-4 transition-colors"
+        className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-6 sm:p-8 text-xs text-slate-700 dark:text-slate-200 space-y-4 transition-all duration-300"
       >
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-2.5">

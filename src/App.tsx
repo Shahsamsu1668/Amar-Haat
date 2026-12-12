@@ -559,7 +559,7 @@ export default function App() {
   return (
     <div
       className={`min-h-screen w-full overflow-x-hidden ${
-        isPublicLanding ? 'bg-transparent' : 'bg-stone-100/70'
+        isPublicLanding ? 'landing-public-shell bg-transparent' : 'bg-stone-100/70'
       } text-stone-900 flex flex-col font-sans transition-colors`}
       style={isPublicLanding ? { backgroundColor: 'transparent' } : undefined}
     >
@@ -960,7 +960,7 @@ export default function App() {
       <footer
         className={`relative z-10 mt-12 py-6 text-xs ${
           isPublicLanding
-            ? 'landing-glass-footer bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border-t border-emerald-900/15 dark:border-white/15 text-slate-600 dark:text-slate-300'
+            ? 'landing-glass-footer bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 border-t border-emerald-900/15 dark:border-emerald-300/20 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] text-slate-700 dark:text-slate-200'
             : 'bg-white border-t border-stone-200 text-stone-500'
         }`}
       >
