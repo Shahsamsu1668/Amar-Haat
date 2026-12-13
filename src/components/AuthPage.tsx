@@ -6,7 +6,9 @@ import {
   LiquidWelcomePanelContent,
   MobileLiquidWaveHeader,
   PublicAuthRole,
+  ROLE_WAVE_THEMES,
 } from './illustrations/LiquidAuthWavePanel';
+import paddyFieldHero from '../assets/paddy-field-hero.jpg';
 import { Language, User } from '../types';
 import { AuthStore, LoginResult } from '../data/store';
 import {
@@ -451,7 +453,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50/80 via-stone-100 to-teal-50/70 dark:bg-stone-950 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
+    <div className="landing-public-shell relative isolate min-h-screen flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
+      {/* Subtle Blurred Paddy-Field + Ambient Emerald Backdrop (Matches LandingPage in Light & Dark modes) */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <img
+          src={paddyFieldHero}
+          alt=""
+          className="w-full h-full object-cover scale-105 blur-[7px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/35 via-teal-950/25 to-stone-950/40 dark:from-[#03120d]/82 dark:via-emerald-950/76 dark:to-[#04100c]/88 transition-colors duration-300" />
+      </div>
 
       {/* Top Bar with Back and Language switch */}
       <div className={`${isAdminMode ? 'max-w-xl' : 'max-w-5xl'} w-full mx-auto flex items-center justify-between mb-4`}>
@@ -579,7 +590,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           </div>
         </MotionPage>
       ) : (
-        <MotionPage className="max-w-5xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/85 dark:bg-[#051610]/78 backdrop-blur-xl backdrop-saturate-150 rounded-3xl shadow-2xl relative">
+        <MotionPage className="max-w-5xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/82 dark:bg-[#051610]/74 backdrop-blur-2xl backdrop-saturate-150 rounded-3xl shadow-2xl relative">
           {/* Clipped Liquid Wave Background Layer */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
             <DesktopLiquidWaveBackground mode={mode} role={selectedRole} />
@@ -590,15 +601,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <MobileLiquidWaveHeader mode={mode} role={selectedRole} language={language} />
           </div>
 
-          {/* Split-Panel Grid: Login = [44% Welcome | 56% Form], Register = [56% Form | 44% Welcome] */}
+          {/* Balanced Split-Panel Grid: Login = [38% Welcome | 62% Form], Register = [62% Form | 38% Welcome] */}
           <div
             className={`relative grid grid-cols-1 ${
-              mode === 'login' ? 'md:grid-cols-[44%_56%]' : 'md:grid-cols-[56%_44%]'
-            } md:min-h-[600px]`}
+              mode === 'login' ? 'md:grid-cols-[38%_62%]' : 'md:grid-cols-[62%_38%]'
+            } md:h-[640px]`}
           >
             {/* Welcome Panel Column (Desktop) */}
             <div
-              className={`hidden md:block relative z-30 ${
+              className={`hidden md:block relative z-30 h-full ${
                 mode === 'login' ? 'md:order-1' : 'md:order-2'
               }`}
             >
@@ -615,9 +626,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               />
             </div>
 
-            {/* Form Column */}
-            <div
-              className={`relative z-10 p-6 sm:p-8 space-y-5 ${
+            {/* Form Column (fixed balanced height on desktop with clean internal scroll if needed) */}
+            <motion.div
+              key={`form-col-${mode}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.34, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative z-10 p-6 sm:p-7 md:h-full md:overflow-y-auto scrollbar-hide space-y-4 ${
                 mode === 'login' ? 'md:order-2' : 'md:order-1'
               }`}
             >
@@ -699,7 +714,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                           <motion.span
                             layoutId="authRoleLiquidPill"
                             transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                            className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-md"
+                            className={`absolute inset-0 rounded-xl bg-gradient-to-br ${ROLE_WAVE_THEMES[selectedRole].pillGradient} ${ROLE_WAVE_THEMES[selectedRole].pillGlow}`}
                           />
                         )}
                         <div className={`relative z-10 w-7 h-7 rounded-lg flex items-center justify-center mb-1 transition-colors ${
@@ -843,46 +858,41 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   </div>
                 )}
 
-                {/* Full Name */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                    {t('Full Name', 'পূর্ণ নাম')} *
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 text-stone-400 dark:text-stone-400 absolute left-3.5 top-3" />
-                    <input
-                      type="text"
-                      required
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      placeholder={selectedRole === 'farmer' ? 'Md. Rafiqul Islam' : 'Your Name'}
-                      className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
-                    />
+                {/* Full Name + Mobile Phone Number (Compact 2-Column Grid) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                      {t('Full Name', 'পূর্ণ নাম')} *
+                    </label>
+                    <div className="relative">
+                      <UserIcon className="w-4 h-4 text-stone-400 dark:text-stone-400 absolute left-3.5 top-3" />
+                      <input
+                        type="text"
+                        required
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        placeholder={selectedRole === 'farmer' ? 'Md. Rafiqul Islam' : 'Your Name'}
+                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Mobile Phone Number */}
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                    {t('Mobile Phone Number', 'মোবাইল নম্বর')} *
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-stone-400 dark:text-stone-400 absolute left-3.5 top-3" />
-                    <input
-                      type="tel"
-                      required
-                      value={regPhone}
-                      onChange={(e) => setRegPhone(e.target.value)}
-                      placeholder="017XXXXXXXX (+880)"
-                      className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
-                    />
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                      {t('Mobile Phone Number', 'মোবাইল নম্বর')} *
+                    </label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-stone-400 dark:text-stone-400 absolute left-3.5 top-3" />
+                      <input
+                        type="tel"
+                        required
+                        value={regPhone}
+                        onChange={(e) => setRegPhone(e.target.value)}
+                        placeholder="017XXXXXXXX (+880)"
+                        className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
+                      />
+                    </div>
                   </div>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
-                    {t(
-                      'Used for your login. Your email is verified with Google (free, no SMS).',
-                      'লগইনের জন্য ব্যবহৃত হবে। আপনার ইমেইল গুগল দিয়ে যাচাই হবে (বিনামূল্যে, SMS লাগবে না)।'
-                    )}
-                  </p>
                 </div>
 
                 {/* District and Upazila (All 64 Districts & 495 Upazilas) */}
@@ -1255,7 +1265,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center text-[11px] text-stone-500 dark:text-stone-400">
               <span>{language === 'bn' ? 'আমার হাট পাইলট • বাংলাদেশ' : 'Amar Haat Pilot • Bangladesh'}</span>
             </div>
-            </div>
+            </motion.div>
           </div>
         </MotionPage>
       )}
