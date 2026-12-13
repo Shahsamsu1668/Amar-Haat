@@ -10,6 +10,11 @@ import {
   ConsumerCharacter,
 } from './illustrations/RoleCharacters';
 import {
+  LiquidRoleShowcase,
+  FloatingGlassOrbs,
+  LiquidSectionWaveDivider,
+} from './illustrations/LiquidRoleShowcase';
+import {
   Sprout,
   Briefcase,
   Store,
@@ -99,6 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* ── HERO SECTION (Transparent over fixed paddy field, luxury frosted glass panels) ── */}
       <section className="relative z-10 pt-2 sm:pt-4">
+        <FloatingGlassOrbs variant="hero" />
         <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Core Value Proposition & Primary CTA in Frosted Glass */}
           <motion.div
@@ -312,6 +318,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      {/* Liquid Wave Section Divider: Hero -> Core Value */}
+      <LiquidSectionWaveDivider />
+
       {/* ── CORE VALUE PROPOSITIONS (কেন আমার হাট?) ── */}
       <motion.section
         initial={{ opacity: 0, y: 28, scale: 0.97 }}
@@ -451,205 +460,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </motion.div>
 
-        <motion.div
-          variants={roleGridVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={ROLE_VIEWPORT}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-        >
-          {/* Role 1: Farmer */}
-          <motion.div
-            variants={roleCardVariants}
-            whileHover={{ y: -5 }}
-            whileTap={{ scale: 0.98 }}
-            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-emerald-100/90 border border-emerald-300/80 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300">
-                  <Sprout className="w-6 h-6" />
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/30">
-                  {isBn ? 'কৃষক' : 'Farmer'}
-                </span>
-              </div>
-              <div className="pt-7 pb-1 flex justify-center">
-                <FarmerCharacter language={language} size="md" />
-              </div>
-              <h3 className="font-black text-slate-900 dark:text-white text-lg">
-                {isBn ? 'কৃষক (Farmer)' : 'For Farmers'}
-              </h3>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'মাঠের ফসল সরাসরি পাইকারের কাছে বিক্রয়' : 'Sell harvests directly to wholesalers'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'আড়ত সিন্ডিকেটের কমিশন ছাড়াই ন্যায্য লাভ' : 'Zero middleman deductions or commissions'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'এআই ক্রপ ডক্টর ও খামার খতিয়ান হিসাব' : 'AI Crop Doctor & farm revenue ledger'}</span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register', 'farmer')}
-              className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-            >
-              <span>{isBn ? 'কৃষক হিসেবে শুরু করুন' : 'Register as Farmer'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-
-          {/* Role 2: Wholesaler */}
-          <motion.div
-            variants={roleCardVariants}
-            whileHover={{ y: -5 }}
-            whileTap={{ scale: 0.98 }}
-            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-blue-100/90 border border-blue-300/80 text-blue-700 dark:bg-blue-500/20 dark:border-blue-400/30 dark:text-blue-300">
-                  <Briefcase className="w-6 h-6" />
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100/90 text-blue-800 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-400/30">
-                  {isBn ? 'পাইকার' : 'Wholesaler'}
-                </span>
-              </div>
-              <div className="pt-7 pb-1 flex justify-center">
-                <WholesalerCharacter language={language} size="md" />
-              </div>
-              <h3 className="font-black text-slate-900 dark:text-white text-lg">
-                {isBn ? 'পাইকার (Wholesaler)' : 'For Wholesalers'}
-              </h3>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'সরাসরি কৃষকের জমি থেকে তাজা ফসল সংগ্রহ' : 'Procure bulk fresh crops at origin'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'চাহিদা অনুযায়ী ক্রয় প্রস্তাব পোস্ট করার সুবিধা' : 'Broadcast procurement demand contracts'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'খুচরা বিক্রেতাদের কাছে নিরাপদ চালান সরবরাহ' : 'Supply verified stock to retailers'}</span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register', 'wholesaler')}
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-            >
-              <span>{isBn ? 'পাইকার হিসেবে শুরু করুন' : 'Register as Wholesaler'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-
-          {/* Role 3: Retailer */}
-          <motion.div
-            variants={roleCardVariants}
-            whileHover={{ y: -5 }}
-            whileTap={{ scale: 0.98 }}
-            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-100/90 border border-amber-300/80 text-amber-700 dark:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300">
-                  <Store className="w-6 h-6" />
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/30">
-                  {isBn ? 'খুচরা বিক্রেতা' : 'Retailer'}
-                </span>
-              </div>
-              <div className="pt-7 pb-1 flex justify-center">
-                <RetailerCharacter language={language} size="md" />
-              </div>
-              <h3 className="font-black text-slate-900 dark:text-white text-lg">
-                {isBn ? 'খুচরা বিক্রেতা (Retailer)' : 'For Retailers'}
-              </h3>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'পাইকারি মূল্যে উন্নত মানের কৃষিপণ্য সংগ্রহ' : 'Source top-grade produce at wholesale'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'নিয়মিত নির্ভরযোগ্য চালান ও স্টক প্রাপ্তি' : 'Reliable inventory replenishment'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'ভোক্তাদের কাছে সহজে তাজা পণ্য বিক্রয়' : 'Sell fresh goods to consumers'}</span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register', 'retailer')}
-              className="w-full py-2.5 bg-amber-600 hover:bg-amber-700 dark:hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-            >
-              <span>{isBn ? 'খুচরা বিক্রেতা হিসেবে শুরু' : 'Register as Retailer'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-
-          {/* Role 4: Consumer */}
-          <motion.div
-            variants={roleCardVariants}
-            whileHover={{ y: -5 }}
-            whileTap={{ scale: 0.98 }}
-            className="glass-luxury bg-[#f6fbf8]/75 hover:bg-[#f6fbf8]/85 dark:bg-[#051610]/65 dark:hover:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-purple-100/90 border border-purple-300/80 text-purple-700 dark:bg-purple-500/20 dark:border-purple-400/30 dark:text-purple-300">
-                  <ShoppingCart className="w-6 h-6" />
-                </span>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-200 dark:border-purple-400/30">
-                  {isBn ? 'ভোক্তা' : 'Consumer'}
-                </span>
-              </div>
-              <div className="pt-7 pb-1 flex justify-center">
-                <ConsumerCharacter language={language} size="md" />
-              </div>
-              <h3 className="font-black text-slate-900 dark:text-white text-lg">
-                {isBn ? 'ভোক্তা (Consumer)' : 'For Consumers'}
-              </h3>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'রাসায়নিক ও ফরমালিনমুক্ত তাজা সবজি' : 'Fresh, chemical-free farm produce'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'সাশ্রয়ী খুচরা মূল্যে সরাসরি ডেলিভারি' : 'Affordable direct door delivery'}</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                  <span>{isBn ? 'স্থানীয় কৃষকদের সরাসরি সমর্থন' : 'Support local growers directly'}</span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register', 'consumer')}
-              className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 dark:hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-            >
-              <span>{isBn ? 'ভোক্তা হিসেবে শুরু করুন' : 'Register as Consumer'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-        </motion.div>
+        <LiquidRoleShowcase language={language} onOpenAuth={onOpenAuth} />
       </section>
 
       {/* ── HOW IT WORKS (সহজ ৩টি ধাপে আমার হাট) ── */}
@@ -837,6 +648,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </motion.section>
 
+      {/* Liquid Wave Section Divider: How It Works -> Bottom CTA */}
+      <LiquidSectionWaveDivider flip />
+
       {/* ── BIG BOTTOM CALL TO ACTION BANNER (Luxury Glassmorphic) ── */}
       <motion.section
         initial={{ opacity: 0, y: 28, scale: 0.97 }}
@@ -845,6 +659,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         transition={HERO_SPRING}
         className="relative z-10 glass-luxury bg-[#f6fbf8]/75 dark:bg-[#051610]/65 backdrop-blur-xl backdrop-saturate-150 rounded-2xl p-8 sm:p-12 text-center space-y-6 overflow-hidden transition-all duration-300"
       >
+        <FloatingGlassOrbs variant="cta" />
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/85 text-emerald-900 border border-emerald-400/50 dark:bg-emerald-900/55 dark:text-emerald-200 dark:border-emerald-400/35 text-xs font-bold">
             <Award className="w-4 h-4 text-amber-600 dark:text-amber-300" />
