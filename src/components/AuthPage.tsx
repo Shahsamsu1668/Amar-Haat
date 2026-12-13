@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { MotionPage, MotionButton, MODAL_SPRING } from './ui/MotionPrimitives';
+import {
+  DesktopLiquidWaveBackground,
+  LiquidWelcomePanelContent,
+  MobileLiquidWaveHeader,
+  PublicAuthRole,
+} from './illustrations/LiquidAuthWavePanel';
 import { Language, User } from '../types';
 import { AuthStore, LoginResult } from '../data/store';
 import {
@@ -448,7 +454,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     <div className="min-h-screen bg-gradient-to-br from-emerald-50/80 via-stone-100 to-teal-50/70 dark:bg-stone-950 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans overflow-x-hidden">
 
       {/* Top Bar with Back and Language switch */}
-      <div className="max-w-xl w-full mx-auto flex items-center justify-between mb-4">
+      <div className={`${isAdminMode ? 'max-w-xl' : 'max-w-5xl'} w-full mx-auto flex items-center justify-between mb-4`}>
         {onBack ? (
           <MotionButton
             onClick={onBack}
@@ -467,25 +473,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         </MotionButton>
       </div>
 
-      <MotionPage className="max-w-xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/85 dark:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-3xl shadow-xl">
-        {/* Header Ribbon */}
-        <div className="bg-gradient-to-r from-emerald-800 via-emerald-900 to-stone-900 px-6 py-6 text-white text-center relative rounded-t-3xl">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-3 shadow-inner">
-            <Sprout className="w-7 h-7 text-emerald-300" />
+      {/* Admin Portal Toggle View (Isolated /amarhaatadmin) */}
+      {isAdminMode ? (
+        <MotionPage className="max-w-xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/85 dark:bg-[#051610]/75 backdrop-blur-xl backdrop-saturate-150 rounded-3xl shadow-xl">
+          {/* Header Ribbon */}
+          <div className="bg-gradient-to-r from-emerald-800 via-emerald-900 to-stone-900 px-6 py-6 text-white text-center relative rounded-t-3xl">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 mb-3 shadow-inner">
+              <Sprout className="w-7 h-7 text-emerald-300" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              {language === 'bn' ? 'আমার হাট' : 'Amar Haat'} • {t('Agricultural Platform', 'আমার হাট কৃষি প্ল্যাটফর্ম')}
+            </h1>
+            <p className="text-xs text-emerald-100/90 mt-1 max-w-sm mx-auto font-medium">
+              {t(
+                'Secure agricultural supply chain connecting Farmers, Wholesalers, Retailers & Consumers.',
+                'কৃষক, পাইকার, খুচরা বিক্রেতা ও ভোক্তাদের সরাসরি নিরাপদ কৃষি বাজার।'
+              )}
+            </p>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            {language === 'bn' ? 'আমার হাট' : 'Amar Haat'} • {t('Agricultural Platform', 'আমার হাট কৃষি প্ল্যাটফর্ম')}
-          </h1>
-          <p className="text-xs text-emerald-100/90 mt-1 max-w-sm mx-auto font-medium">
-            {t(
-              'Secure agricultural supply chain connecting Farmers, Wholesalers, Retailers & Consumers.',
-              'কৃষক, পাইকার, খুচরা বিক্রেতা ও ভোক্তাদের সরাসরি নিরাপদ কৃষি বাজার।'
-            )}
-          </p>
-        </div>
-
-        {/* Admin Portal Toggle View */}
-        {isAdminMode ? (
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-700 pb-3">
               <div className="flex items-center gap-2">
@@ -572,10 +577,52 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </button>
             </form>
           </div>
-        ) : (
-          <div className="p-6 sm:p-8 space-y-6">
+        </MotionPage>
+      ) : (
+        <MotionPage className="max-w-5xl w-full mx-auto glass-luxury glass-no-clip bg-[#f6fbf8]/85 dark:bg-[#051610]/78 backdrop-blur-xl backdrop-saturate-150 rounded-3xl shadow-2xl relative">
+          {/* Clipped Liquid Wave Background Layer */}
+          <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+            <DesktopLiquidWaveBackground mode={mode} role={selectedRole} />
+          </div>
+
+          {/* Mobile Liquid Wave Header (< md) */}
+          <div className="md:hidden rounded-t-3xl overflow-hidden">
+            <MobileLiquidWaveHeader mode={mode} role={selectedRole} language={language} />
+          </div>
+
+          {/* Split-Panel Grid: Login = [44% Welcome | 56% Form], Register = [56% Form | 44% Welcome] */}
+          <div
+            className={`relative grid grid-cols-1 ${
+              mode === 'login' ? 'md:grid-cols-[44%_56%]' : 'md:grid-cols-[56%_44%]'
+            } md:min-h-[600px]`}
+          >
+            {/* Welcome Panel Column (Desktop) */}
+            <div
+              className={`hidden md:block relative z-30 ${
+                mode === 'login' ? 'md:order-1' : 'md:order-2'
+              }`}
+            >
+              <LiquidWelcomePanelContent
+                mode={mode}
+                role={selectedRole}
+                language={language}
+                onSwitchMode={(nextMode) => {
+                  setMode(nextMode);
+                  setRegStep(1);
+                  setError('');
+                  setIsConflictError(false);
+                }}
+              />
+            </div>
+
+            {/* Form Column */}
+            <div
+              className={`relative z-10 p-6 sm:p-8 space-y-5 ${
+                mode === 'login' ? 'md:order-2' : 'md:order-1'
+              }`}
+            >
             {/* Mode Selector: Login vs Register */}
-            <div className="flex bg-stone-100 dark:bg-stone-800/90 p-1 rounded-2xl border border-transparent dark:border-stone-700">
+            <div className="flex bg-stone-100/90 dark:bg-stone-800/90 p-1 rounded-2xl border border-stone-200/70 dark:border-stone-700">
               <button
                 type="button"
                 onClick={() => {
@@ -584,13 +631,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setError('');
                   setIsConflictError(false);
                 }}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                className={`relative flex-1 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-xs'
+                    ? 'text-stone-900 dark:text-white'
                     : 'text-stone-500 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                {t('Sign In (Existing Account)', 'লগইন করুন')}
+                {mode === 'login' && (
+                  <motion.span
+                    layoutId="authModePill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                    className="absolute inset-0 rounded-xl bg-white dark:bg-stone-900 shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{t('Sign In (Existing Account)', 'লগইন করুন')}</span>
               </button>
               <button
                 type="button"
@@ -599,47 +653,61 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setError('');
                   setIsConflictError(false);
                 }}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                className={`relative flex-1 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                   mode === 'register'
-                    ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-xs'
+                    ? 'text-stone-900 dark:text-white'
                     : 'text-stone-500 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                {t('Create New Account', 'নতুন অ্যাকাউন্ট খুলুন')}
+                {mode === 'register' && (
+                  <motion.span
+                    layoutId="authModePill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                    className="absolute inset-0 rounded-xl bg-white dark:bg-stone-900 shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{t('Create New Account', 'নতুন অ্যাকাউন্ট খুলুন')}</span>
               </button>
             </div>
 
-            {/* Role Selector (visible on Login and Register Step 1) */}
+            {/* Liquid Pill-Bar Role Selector (visible on Login and Register Step 1) */}
             {(mode === 'login' || regStep === 1) && (
               <div>
                 <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-2">
                   {t('Select Your Role in Supply Chain:', 'আপনার ভূমিকা নির্বাচন করুন:')}
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-stone-100/90 dark:bg-stone-900/75 border border-stone-200/80 dark:border-stone-700/80">
+                  {([
                     { id: 'farmer', en: 'Farmer', bn: 'কৃষক', icon: <Sprout className="w-4 h-4" /> },
                     { id: 'wholesaler', en: 'Wholesaler', bn: 'পাইকার', icon: <Briefcase className="w-4 h-4" /> },
                     { id: 'retailer', en: 'Retailer', bn: 'খুচরা বিক্রেতা', icon: <Store className="w-4 h-4" /> },
                     { id: 'consumer', en: 'Consumer', bn: 'ভোক্তা', icon: <ShoppingCart className="w-4 h-4" /> },
-                  ].map((r) => {
+                  ] as const).map((r) => {
                     const isSelected = selectedRole === r.id;
                     return (
                       <button
                         key={r.id}
                         type="button"
-                        onClick={() => { setSelectedRole(r.id as any); setError(''); }}
-                        className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-all cursor-pointer ${
+                        onClick={() => { setSelectedRole(r.id as PublicAuthRole); setError(''); }}
+                        className={`relative flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition-colors cursor-pointer ${
                           isSelected
-                            ? 'role-card-selected border-emerald-600 dark:border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 shadow-xs font-black'
-                            : 'role-card-unselected border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/90 hover:bg-white dark:hover:bg-stone-700 text-stone-700 dark:text-white font-semibold'
+                            ? 'text-white font-black'
+                            : 'text-stone-700 dark:text-stone-200 hover:text-stone-950 dark:hover:text-white font-semibold'
                         }`}
                       >
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1.5 transition-colors ${
-                          isSelected ? 'bg-emerald-600 text-white shadow-xs' : 'bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-white'
+                        {isSelected && (
+                          <motion.span
+                            layoutId="authRoleLiquidPill"
+                            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                            className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-md"
+                          />
+                        )}
+                        <div className={`relative z-10 w-7 h-7 rounded-lg flex items-center justify-center mb-1 transition-colors ${
+                          isSelected ? 'bg-white/20 text-white' : 'bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-200'
                         }`}>
                           {r.icon}
                         </div>
-                        <span className={`text-xs leading-tight font-bold transition-colors ${isSelected ? 'text-emerald-900 dark:text-emerald-300 font-black' : 'text-stone-700 dark:text-white'}`}>
+                        <span className="relative z-10 text-[11px] leading-tight font-bold">
                           {language === 'bn' ? r.bn : r.en}
                         </span>
                       </button>
@@ -852,82 +920,111 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 </div>
 
                 {/* Role-Specific Inputs */}
-                {selectedRole === 'wholesaler' && (
-                  <div className="space-y-3 p-3.5 bg-blue-50/50 dark:bg-blue-950/40 rounded-2xl border border-blue-100 dark:border-blue-900/50">
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                        {t('Wholesale Business / Arat Name', 'পাইকারি প্রতিষ্ঠান / আড়তের নাম')} *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={businessName}
-                        onChange={(e) => setBusinessName(e.target.value)}
-                        placeholder="Karwan Bazar Agro Arat"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                        {t('Procurement Scale', 'ব্যবসার ধরণ')}
-                      </label>
-                      <select
-                        value={businessType}
-                        onChange={(e) => setBusinessType(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white font-semibold cursor-pointer"
-                      >
-                        <option value="Wholesaler" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Bulk Wholesaler (মোকাম পাইকার)</option>
-                        <option value="Aratdar" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Aratdar Syndicate (আড়তদার সিন্ডিকেট)</option>
-                        <option value="Processor" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Agro Food Processor (খাদ্য প্রক্রিয়াজাতকারী)</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
+                <AnimatePresence initial={false} mode="wait">
+                  {selectedRole === 'wholesaler' && (
+                    <motion.div
+                      key="role-wholesaler"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.24 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="space-y-3 p-3.5 bg-blue-50/50 dark:bg-blue-950/40 rounded-2xl border border-blue-100 dark:border-blue-900/50">
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                            {t('Wholesale Business / Arat Name', 'পাইকারি প্রতিষ্ঠান / আড়তের নাম')} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={businessName}
+                            onChange={(e) => setBusinessName(e.target.value)}
+                            placeholder="Karwan Bazar Agro Arat"
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                            {t('Procurement Scale', 'ব্যবসার ধরণ')}
+                          </label>
+                          <select
+                            value={businessType}
+                            onChange={(e) => setBusinessType(e.target.value)}
+                            className="w-full px-3 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white font-semibold cursor-pointer"
+                          >
+                            <option value="Wholesaler" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Bulk Wholesaler (মোকাম পাইকার)</option>
+                            <option value="Aratdar" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Aratdar Syndicate (আড়তদার সিন্ডিকেট)</option>
+                            <option value="Processor" className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100">Agro Food Processor (খাদ্য প্রক্রিয়াজাতকারী)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
 
-                {selectedRole === 'retailer' && (
-                  <div className="space-y-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/40 rounded-2xl border border-amber-100 dark:border-amber-900/50">
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                        {t('Retail Shop / Outlet Name', 'খুচরা দোকান / আউটলেটের নাম')} *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={shopName}
-                        onChange={(e) => setShopName(e.target.value)}
-                        placeholder="Bismillah Krishi Corner"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                        {t('Shop Address / Location', 'দোকানের ঠিকানা')} *
-                      </label>
-                      <input
-                        type="text"
-                        value={tradeAddress}
-                        onChange={(e) => setTradeAddress(e.target.value)}
-                        placeholder="Station Road Market #12"
-                        className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
-                      />
-                    </div>
-                  </div>
-                )}
+                  {selectedRole === 'retailer' && (
+                    <motion.div
+                      key="role-retailer"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.24 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="space-y-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/40 rounded-2xl border border-amber-100 dark:border-amber-900/50">
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                            {t('Retail Shop / Outlet Name', 'খুচরা দোকান / আউটলেটের নাম')} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={shopName}
+                            onChange={(e) => setShopName(e.target.value)}
+                            placeholder="Bismillah Krishi Corner"
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                            {t('Shop Address / Location', 'দোকানের ঠিকানা')} *
+                          </label>
+                          <input
+                            type="text"
+                            value={tradeAddress}
+                            onChange={(e) => setTradeAddress(e.target.value)}
+                            placeholder="Station Road Market #12"
+                            className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
 
-                {selectedRole === 'consumer' && (
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                      {t('Home / Office Delivery Address', 'ডেলিভারির ঠিকানা')} *
-                    </label>
-                    <input
-                      type="text"
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="House #12, Road #4, Jaleswaritola"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    />
-                  </div>
-                )}
+                  {selectedRole === 'consumer' && (
+                    <motion.div
+                      key="role-consumer"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.24 }}
+                      className="overflow-hidden"
+                    >
+                      <div>
+                        <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                          {t('Home / Office Delivery Address', 'ডেলিভারির ঠিকানা')} *
+                        </label>
+                        <input
+                          type="text"
+                          value={deliveryAddress}
+                          onChange={(e) => setDeliveryAddress(e.target.value)}
+                          placeholder="House #12, Road #4, Jaleswaritola"
+                          className="w-full px-3.5 py-2 text-xs rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 font-medium focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Passwords */}
                 <div className="grid grid-cols-2 gap-3">
@@ -1158,9 +1255,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center text-[11px] text-stone-500 dark:text-stone-400">
               <span>{language === 'bn' ? 'আমার হাট পাইলট • বাংলাদেশ' : 'Amar Haat Pilot • Bangladesh'}</span>
             </div>
+            </div>
           </div>
-        )}
-      </MotionPage>
+        </MotionPage>
+      )}
     </div>
   );
 };
