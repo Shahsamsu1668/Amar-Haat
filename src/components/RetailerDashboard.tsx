@@ -4,9 +4,11 @@ import {
   MotionPage,
   MotionCard,
   MotionButton,
+  RoleTabPill,
   staggerGridVariants,
   staggerItemVariants,
 } from './ui/MotionPrimitives';
+import { RoleDashboardBanner, RoleEmptyState } from './illustrations/RoleDashboardBanner';
 import {
   Language,
   User,
@@ -626,25 +628,18 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
   return (
     <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Retailer Hero Header */}
-      <div className="glass-luxury bg-gradient-to-r from-teal-900 via-emerald-900 to-stone-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-teal-800/60 border border-teal-400/40 px-3 py-1 rounded-full text-xs font-semibold text-teal-200">
-              <Store className="w-3.5 h-3.5 text-teal-300" />
-              <span>{t('Retailer Trade Hub: Wholesaler → Retailer → Consumer', 'খুচরা বিক্রেতার বাণিজ্য: পাইকার → খুচরা বিক্রেতা → ভোক্তা')}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {currentUser.shopName || currentUser.name}
-            </h1>
-            <p className="text-teal-100 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              {t(
-                'Direct B2B procurement from certified Wholesalers and local retail fulfillment to Consumers. Direct trading with Farmers is restricted by platform governance.',
-                'অনুমোদিত পাইকারদের থেকে পাইকারি লট সংগ্রহ এবং সাধারণ ভোক্তাদের কাছে দ্রুত ভ্যান ডেলিভারিসহ তাজা কৃষিপণ্য সরবরাহ। কৃষকদের সাথে সরাসরি লেনদেন সম্পূর্ণ নিষিদ্ধ।'
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
+      <RoleDashboardBanner
+        role="retailer"
+        language={language}
+        badgeIcon={<Store className="w-3.5 h-3.5 text-amber-300" />}
+        badgeText={t('Retailer Trade Hub: Wholesaler → Retailer → Consumer', 'খুচরা বিক্রেতার বাণিজ্য: পাইকার → খুচরা বিক্রেতা → ভোক্তা')}
+        title={currentUser.shopName || currentUser.name}
+        subtitle={t(
+          'Direct B2B procurement from certified Wholesalers and local retail fulfillment to Consumers. Direct trading with Farmers is restricted by platform governance.',
+          'অনুমোদিত পাইকারদের থেকে পাইকারি লট সংগ্রহ এবং সাধারণ ভোক্তাদের কাছে দ্রুত ভ্যান ডেলিভারিসহ তাজা কৃষিপণ্য সরবরাহ। কৃষকদের সাথে সরাসরি লেনদেন সম্পূর্ণ নিষিদ্ধ।'
+        )}
+        actions={
+          <>
             <MotionButton
               onClick={() => {
                 setActiveTab('retailer_consumer_trade');
@@ -663,9 +658,9 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
               <Layers className="w-4 h-4 text-emerald-300" />
               <span>{t('Wholesaler-Retailer Trade', 'পাইকার-খুচরা বিক্রেতার বাণিজ্য')}</span>
             </MotionButton>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* KPI Cards Row */}
       <motion.div
@@ -675,7 +670,7 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
         {/* Card 1: Retail Stock */}
-        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
+        <MotionCard variants={staggerItemVariants} className="glass-luxury bg-white/80 dark:bg-[#051610]/70 backdrop-blur-xl p-4 sm:p-5 rounded-2xl">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Retail Stock in Store', 'দোকানের মোট মজুদ')}</span>
             <Package className="w-4 h-4 text-teal-600" />
@@ -736,36 +731,42 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
       </motion.div>
 
       {/* ─── PRIMARY TABS UNDER "খুচরা বিক্রেতার বাণিজ্য" ─────────────────────────── */}
-      <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 border-b border-stone-200 dark:border-emerald-500/20 pb-2 overflow-x-auto no-scrollbar">
         {/* Tab 1: Wholesaler-Retailer Trade */}
         <button
           onClick={() => setActiveTab('wholesaler_retailer_trade')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'wholesaler_retailer_trade'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <Layers className="w-4 h-4" />
-          <span>{t('Wholesaler-Retailer Trade', 'পাইকার-খুচরা বিক্রেতার বাণিজ্য')}</span>
-          <span className="bg-stone-900 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-            {formatNum(wholesaleListings.length)}
+          {activeTab === 'wholesaler_retailer_trade' && <RoleTabPill layoutId="retailerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <Layers className="w-4 h-4" />
+            <span>{t('Wholesaler-Retailer Trade', 'পাইকার-খুচরা বিক্রেতার বাণিজ্য')}</span>
+            <span className="bg-stone-900/80 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+              {formatNum(wholesaleListings.length)}
+            </span>
           </span>
         </button>
 
         {/* Tab 2: Retailer-Consumer Trade */}
         <button
           onClick={() => setActiveTab('retailer_consumer_trade')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'retailer_consumer_trade'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <Store className="w-4 h-4" />
-          <span>{t('Retailer-Consumer Trade', 'খুচরা বিক্রেতা-ভোক্তার বাণিজ্য')}</span>
-          <span className="bg-stone-900 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-            {formatNum(myRetailProducts.length + consumerOrders.length)}
+          {activeTab === 'retailer_consumer_trade' && <RoleTabPill layoutId="retailerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <Store className="w-4 h-4" />
+            <span>{t('Retailer-Consumer Trade', 'খুচরা বিক্রেতা-ভোক্তার বাণিজ্য')}</span>
+            <span className="bg-stone-900/80 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+              {formatNum(myRetailProducts.length + consumerOrders.length)}
+            </span>
           </span>
         </button>
       </div>
@@ -831,15 +832,15 @@ export const RetailerDashboard: React.FC<RetailerDashboardProps> = ({
           )}
 
           {!wholesaleLoading && wholesaleListings.length === 0 && (
-            <div className="text-center py-12 bg-white rounded-3xl border border-stone-200 p-8 space-y-2">
-              <Package className="w-10 h-10 mx-auto text-stone-300" />
-              <p className="text-xs font-semibold text-stone-700">
-                {t('No wholesale lots available right now', 'এই মুহূর্তে কোনো পাইকারি লট পাওয়া যায়নি')}
-              </p>
-              <p className="text-[11px] text-stone-400">
-                {t('Wholesalers from regional hubs will list bulk harvests here.', 'আঞ্চলিক পাইকাররা ফসল তালিকাভুক্ত করলে তা এখানে প্রদর্শিত হবে।')}
-              </p>
-            </div>
+            <RoleEmptyState
+              role="retailer"
+              language={language}
+              title={t('No wholesale lots available right now', 'এই মুহূর্তে কোনো পাইকারি লট পাওয়া যায়নি')}
+              description={t(
+                'Wholesalers from regional hubs will list bulk harvests here.',
+                'আঞ্চলিক পাইকাররা ফসল তালিকাভুক্ত করলে তা এখানে প্রদর্শিত হবে।'
+              )}
+            />
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

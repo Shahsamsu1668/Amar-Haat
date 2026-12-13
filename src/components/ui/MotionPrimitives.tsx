@@ -101,3 +101,28 @@ export const MotionButton: React.FC<HTMLMotionProps<'button'>> = ({
     {children}
   </motion.button>
 );
+
+export const RoleTabPill: React.FC<{ layoutId: string }> = ({ layoutId }) => (
+  <motion.span
+    layoutId={layoutId}
+    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+    className="role-pill-active absolute inset-0 rounded-xl z-0"
+  />
+);
+
+export const MotionTabPanel: React.FC<HTMLMotionProps<'div'>> = ({
+  children,
+  className = '',
+  ...props
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 8 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -6 }}
+    transition={{ duration: 0.22, ease: 'easeOut' }}
+    className={className}
+    {...props}
+  >
+    {children}
+  </motion.div>
+);

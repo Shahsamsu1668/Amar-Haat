@@ -51,6 +51,7 @@ import { CallModal } from './components/CallModal';
 import { NoRoleAccountModal } from './components/NoRoleAccountModal';
 import { CreateRoleModal } from './components/CreateRoleModal';
 import { CheckCircle2, ShieldCheck, Phone, PhoneOff } from 'lucide-react';
+import paddyFieldHero from './assets/paddy-field-hero.jpg';
 
 function extractTrackerOrderId(pathname: string): string | null {
   const match = pathname.match(/\/tracker\/([^/?#]+)/i);
@@ -358,6 +359,19 @@ export default function App() {
   // Normalized canonical role
   const canonicalRole = currentUser ? normalizeRole(currentUser.role) : 'consumer';
 
+  // Sync global data-role attribute for Role-Adaptive Theme Engine (reset on logout or admin)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (currentUser && canonicalRole !== 'admin' && !isAdminRoute) {
+      document.documentElement.dataset.role = canonicalRole;
+    } else {
+      delete document.documentElement.dataset.role;
+    }
+    return () => {
+      delete document.documentElement.dataset.role;
+    };
+  }, [currentUser, canonicalRole, isAdminRoute]);
+
   // Role switching — only allows the 4 public roles or admin
   const switchRole = (newRole: UserRole) => {
     if (!currentUser) {
@@ -566,17 +580,37 @@ export default function App() {
   }
 
   const isPublicLanding = !currentUser && activeView === 'dashboard' && !viewedUser;
+  const isRoleThemedShell = Boolean(currentUser && canonicalRole !== 'admin');
 
   return (
     <MotionConfig reducedMotion="user">
     <div
-      className={`min-h-screen w-full overflow-x-hidden ${
-        isPublicLanding
+      className={`relative min-h-screen w-full overflow-x-hidden ${
+        isPublicLanding || isRoleThemedShell
           ? 'landing-public-shell bg-transparent'
           : 'bg-gradient-to-br from-emerald-50/55 via-stone-50 to-teal-50/45'
       } text-stone-900 flex flex-col font-sans transition-colors`}
-      style={isPublicLanding ? { backgroundColor: 'transparent' } : undefined}
+      style={isPublicLanding || isRoleThemedShell ? { backgroundColor: 'transparent' } : undefined}
     >
+      {/* Subtle Blurred Paddy-Field + Role-Aurora Backdrop for Authenticated Users */}
+      {isRoleThemedShell && (
+        <div aria-hidden="true" className="fixed inset-0 -z-50 pointer-events-none overflow-hidden">
+          <img
+            src={paddyFieldHero}
+            alt=""
+            className="w-full h-full object-cover scale-105 blur-[10px] opacity-25 dark:opacity-28"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#f4faf6]/88 via-white/82 to-[#eef7f2]/88 dark:from-[#04120d]/88 dark:via-[#061812]/84 dark:to-[#04100c]/90 transition-colors" />
+          <div
+            className="absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl transition-all duration-700"
+            style={{ background: 'radial-gradient(circle, var(--role-aurora-1) 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl transition-all duration-700"
+            style={{ background: 'radial-gradient(circle, var(--role-aurora-2) 0%, transparent 70%)' }}
+          />
+        </div>
+      )}
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold border border-stone-700 animate-fade-in">

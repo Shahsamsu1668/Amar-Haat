@@ -534,7 +534,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <motion.span
                       layoutId="headerActiveNavTab"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-emerald-700 shadow-2xs -z-0"
+                      className="role-pill-active absolute inset-0 rounded-lg -z-0"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">

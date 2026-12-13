@@ -4,9 +4,11 @@ import {
   MotionPage,
   MotionCard,
   MotionButton,
+  RoleTabPill,
   staggerGridVariants,
   staggerItemVariants,
 } from './ui/MotionPrimitives';
+import { RoleDashboardBanner, RoleEmptyState } from './illustrations/RoleDashboardBanner';
 import {
   Language,
   User,
@@ -526,30 +528,27 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
   return (
     <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
       {/* Header Banner */}
-      <div className="glass-luxury bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative">
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-blue-800/60 border border-blue-400/40 px-3 py-1 rounded-full text-xs font-semibold text-blue-200">
-              <Building2 className="w-3.5 h-3.5 text-blue-300" />
-              <span>{t('Strict Supply Chain: Farmer → Wholesaler → Retailer', 'নিয়ন্ত্রিত সরবরাহ শৃঙ্খলা: কৃষক → পাইকার → খুচরা')}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {currentUser.name || currentUser.businessName}
-            </h1>
-            {currentUser.businessName && !/^\+?[\d\s-]{7,15}$/.test(currentUser.businessName.trim()) && currentUser.businessName !== currentUser.name && (
-              <p className="text-blue-300 font-semibold text-xs sm:text-sm">
-                {currentUser.businessName}
-              </p>
-            )}
-            <p className="text-blue-100 text-xs sm:text-sm max-w-2xl">
-              {t(
-                'Procure agricultural crops in bulk directly from verified farmers at wholesale rates. Sell wholesale lots to registered retailers with certified origin traceability.',
-                'সরাসরি কৃষকদের কাছ থেকে পাইকারি দরে শস্য সংগ্রহ করুন এবং নিবন্ধিত খুচরা বিক্রেতাদের কাছে পাইকারি লটে সরবরাহ করুন।'
-              )}
+      <RoleDashboardBanner
+        role="wholesaler"
+        language={language}
+        badgeIcon={<Building2 className="w-3.5 h-3.5 text-teal-300" />}
+        badgeText={t('Strict Supply Chain: Farmer → Wholesaler → Retailer', 'নিয়ন্ত্রিত সরবরাহ শৃঙ্খলা: কৃষক → পাইকার → খুচরা')}
+        title={currentUser.name || currentUser.businessName}
+        subtitle={t(
+          'Procure agricultural crops in bulk directly from verified farmers at wholesale rates. Sell wholesale lots to registered retailers with certified origin traceability.',
+          'সরাসরি কৃষকদের কাছ থেকে পাইকারি দরে শস্য সংগ্রহ করুন এবং নিবন্ধিত খুচরা বিক্রেতাদের কাছে পাইকারি লটে সরবরাহ করুন।'
+        )}
+        extraContent={
+          currentUser.businessName &&
+          !/^\+?[\d\s-]{7,15}$/.test(currentUser.businessName.trim()) &&
+          currentUser.businessName !== currentUser.name ? (
+            <p className="text-teal-200 font-semibold text-xs sm:text-sm pt-0.5">
+              {currentUser.businessName}
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
+          ) : null
+        }
+        actions={
+          <>
             <MotionButton
               onClick={() => setActiveTab('post_tender')}
               className="cta-shimmer bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
@@ -561,12 +560,12 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
               onClick={() => setShowAddBatchModal(true)}
               className="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs backdrop-blur-xs border border-white/20 flex items-center gap-1.5 cursor-pointer"
             >
-              <Package className="w-4 h-4 text-blue-300" />
+              <Package className="w-4 h-4 text-teal-300" />
               <span>{t('List Wholesale Batch', 'খুচরা বিক্রেতার জন্য লট তৈরি')}</span>
             </MotionButton>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* KPI Cards Row */}
       <motion.div
@@ -575,7 +574,7 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
         animate="visible"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        <MotionCard variants={staggerItemVariants} className="glass-nested bg-white/80 dark:bg-[#051610]/65 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-emerald-500/20">
+        <MotionCard variants={staggerItemVariants} className="glass-luxury bg-white/80 dark:bg-[#051610]/70 backdrop-blur-xl p-4 sm:p-5 rounded-2xl">
           <div className="flex items-center justify-between text-stone-500 text-[11px] font-bold uppercase">
             <span>{t('Available Farm Harvests', 'উপলব্ধ ফসলের লট')}</span>
             <Building2 className="w-4 h-4 text-emerald-600" />
@@ -627,81 +626,96 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-stone-200 pb-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 border-b border-stone-200 dark:border-emerald-500/20 pb-2 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('procure_crops')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'procure_crops'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <Building2 className="w-4 h-4" />
-          <span>{t('Procure from Farmers (Browse Harvests)', 'কৃষকদের কাছ থেকে পাইকারি ক্রয়')}</span>
-          <span className="bg-stone-900 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-            {farmerCrops.length}
+          {activeTab === 'procure_crops' && <RoleTabPill layoutId="wholesalerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <Building2 className="w-4 h-4" />
+            <span>{t('Procure from Farmers (Browse Harvests)', 'কৃষকদের কাছ থেকে পাইকারি ক্রয়')}</span>
+            <span className="bg-stone-900/80 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+              {farmerCrops.length}
+            </span>
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('farmer_orders')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'farmer_orders'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <ShoppingBag className="w-4 h-4" />
-          <span>{t('Farmer Purchases & Deliveries', 'কৃষকদের কাছে ক্রয়াদেশ ও ডেলিভারি')}</span>
-          {farmerOrders.length > 0 && (
-            <span className="bg-amber-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-              {farmerOrders.length}
-            </span>
-          )}
+          {activeTab === 'farmer_orders' && <RoleTabPill layoutId="wholesalerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <ShoppingBag className="w-4 h-4" />
+            <span>{t('Farmer Purchases & Deliveries', 'কৃষকদের কাছে ক্রয়াদেশ ও ডেলিভারি')}</span>
+            {farmerOrders.length > 0 && (
+              <span className="bg-amber-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+                {farmerOrders.length}
+              </span>
+            )}
+          </span>
         </button>
 
         <button
           onClick={() => setActiveTab('my_inventory')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'my_inventory'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <Package className="w-4 h-4" />
-          <span>{t('My Wholesale Listings (Sell to Retailers)', 'খুচরা বিক্রেতাদের জন্য পাইকারি লট')}</span>
-          <span className="bg-stone-900 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-            {myWholesaleListings.length}
+          {activeTab === 'my_inventory' && <RoleTabPill layoutId="wholesalerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <Package className="w-4 h-4" />
+            <span>{t('My Wholesale Listings (Sell to Retailers)', 'খুচরা বিক্রেতাদের জন্য পাইকারি লট')}</span>
+            <span className="bg-stone-900/80 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+              {myWholesaleListings.length}
+            </span>
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('retailer_orders')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'retailer_orders'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <Truck className="w-4 h-4" />
-          <span>{t('Retailer Orders & Dispatch', 'খুচরা বিক্রেতাদের অর্ডার')}</span>
-          {retailerOrders.length > 0 && (
-            <span className="bg-blue-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">
-              {retailerOrders.length}
-            </span>
-          )}
+          {activeTab === 'retailer_orders' && <RoleTabPill layoutId="wholesalerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <Truck className="w-4 h-4" />
+            <span>{t('Retailer Orders & Dispatch', 'খুচরা বিক্রেতাদের অর্ডার')}</span>
+            {retailerOrders.length > 0 && (
+              <span className="bg-teal-800 text-white text-[10px] px-1.5 py-0.2 rounded-full">
+                {retailerOrders.length}
+              </span>
+            )}
+          </span>
         </button>
 
         <button
           onClick={() => setActiveTab('post_tender')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+          className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors cursor-pointer ${
             activeTab === 'post_tender'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+              ? 'text-white'
+              : 'bg-white/80 dark:bg-[#051610]/60 text-stone-600 hover:bg-stone-100 border border-stone-200/80 dark:border-emerald-500/20'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          <span>{t('Post Procurement Tender for Farmers', 'কৃষকদের জন্য শস্য ক্রয়ের দরপত্র')}</span>
+          {activeTab === 'post_tender' && <RoleTabPill layoutId="wholesalerTabPill" />}
+          <span className="relative z-10 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4" />
+            <span>{t('Post Procurement Tender for Farmers', 'কৃষকদের জন্য শস্য ক্রয়ের দরপত্র')}</span>
+          </span>
         </button>
       </div>
 
@@ -772,18 +786,23 @@ export const WholesalerDashboard: React.FC<WholesalerDashboardProps> = ({
           )}
 
           {!cropsLoading && farmerCrops.length === 0 && (
-            <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 p-8 space-y-2">
-              <Package className="w-10 h-10 text-stone-300 mx-auto" />
-              <h4 className="font-bold text-stone-800 text-sm">
-                {t('No farmer crops currently listed', 'বর্তমানে কোনো কৃষকের ফসলের লট তালিকাভুক্ত নেই')}
-              </h4>
-              <p className="text-xs text-stone-500">
-                {t(
-                  'You can post a Procurement Tender to attract farmers with the exact crops you need.',
-                  'আপনার প্রয়োজনীয় শস্যের জন্য কৃষকদের উদ্দেশে ক্রয়ের দরপত্র আহ্বান করতে পারেন।'
-                )}
-              </p>
-            </div>
+            <RoleEmptyState
+              role="wholesaler"
+              language={language}
+              title={t('No farmer crops currently listed', 'বর্তমানে কোনো কৃষকের ফসলের লট তালিকাভুক্ত নেই')}
+              description={t(
+                'You can post a Procurement Tender to attract farmers with the exact crops you need.',
+                'আপনার প্রয়োজনীয় শস্যের জন্য কৃষকদের উদ্দেশে ক্রয়ের দরপত্র আহ্বান করতে পারেন।'
+              )}
+              action={
+                <MotionButton
+                  onClick={() => setActiveTab('post_tender')}
+                  className="cta-shimmer bg-teal-700 hover:bg-teal-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-sm cursor-pointer"
+                >
+                  {t('Post Procurement Tender', 'শস্য চাহিদা পোস্ট করুন')}
+                </MotionButton>
+              }
+            />
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

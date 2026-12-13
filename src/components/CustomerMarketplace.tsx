@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MotionPage, MotionCard, MotionModal, MotionButton } from './ui/MotionPrimitives';
+import { RoleDashboardBanner, RoleEmptyState } from './illustrations/RoleDashboardBanner';
 import { MarketplaceProduct, Language, User } from '../types';
 import { productApi, orderApi } from '../services/api';
 import { toBanglaNumber } from './Header';
@@ -310,56 +311,49 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
 
   return (
     <MotionPage className="space-y-6 max-w-7xl mx-auto pb-16 overflow-x-hidden">
-      {/* Consumer Hero Header (Zero-Login Welcoming Feed Banner) */}
-      <div className="relative rounded-3xl glass-luxury bg-gradient-to-r from-emerald-950 via-teal-900 to-stone-900 text-white shadow-xl p-6 sm:p-8">
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold backdrop-blur-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>
-              {language === 'bn'
-                ? 'বগুড়া ও উত্তরবঙ্গের সরাসরি খুচরা কৃষিপণ্য ফিড'
-                : 'Fresh Retail Harvests • Direct from Local Retailers & Verified Hubs'}
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            {language === 'bn' ? (
-              <>
-                তাজা দেশি কৃষিপণ্য কিনুন, <span className="text-emerald-400">নিরাপদ ও স্বচ্ছ মূল্যে</span>
-              </>
-            ) : (
-              <>
-                Fresh Native Produce, <span className="text-emerald-400">Direct & Traceable</span>
-              </>
-            )}
-          </h1>
-
-          <p className="text-stone-300 text-xs sm:text-sm leading-relaxed max-w-2xl">
-            {language === 'bn'
-              ? 'কোনো অ্যাকাউন্ট বা লগইন প্রয়োজন নেই। বিশ্বস্ত খুচরা বিক্রেতা ও বাজার কেন্দ্র থেকে টাটকা সবজি, আলু, মরিচ ও শস্য বেছে নিন। প্রতিটি পণ্যে রয়েছে কৃষক উৎসের ট্রেসেবিলিটি।'
-              : 'Zero registration required for shoppers. Browse daily retail harvests from certified market retailers, verify farm origins, and enjoy same-day home delivery.'}
-          </p>
-
-          {/* Quick Stats Pill Bar */}
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-stone-300">
-            <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-xl border border-white/10">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+      {/* Consumer Hero Header */}
+      <RoleDashboardBanner
+        role="consumer"
+        language={language}
+        badgeIcon={<Sparkles className="w-3.5 h-3.5 text-emerald-300" />}
+        badgeText={
+          language === 'bn'
+            ? 'বগুড়া ও উত্তরবঙ্গের সরাসরি খুচরা কৃষিপণ্য ফিড'
+            : 'Fresh Retail Harvests • Direct from Local Retailers & Verified Hubs'
+        }
+        title={
+          language === 'bn' ? (
+            <>
+              তাজা দেশি কৃষিপণ্য কিনুন, <span className="text-emerald-300">নিরাপদ ও স্বচ্ছ মূল্যে</span>
+            </>
+          ) : (
+            <>
+              Fresh Native Produce, <span className="text-emerald-300">Direct & Traceable</span>
+            </>
+          )
+        }
+        subtitle={
+          language === 'bn'
+            ? 'কোনো অ্যাকাউন্ট বা লগইন প্রয়োজন নেই। বিশ্বস্ত খুচরা বিক্রেতা ও বাজার কেন্দ্র থেকে টাটকা সবজি, আলু, মরিচ ও শস্য বেছে নিন। প্রতিটি পণ্যে রয়েছে কৃষক উৎসের ট্রেসেবিলিটি।'
+            : 'Zero registration required for shoppers. Browse daily retail harvests from certified market retailers, verify farm origins, and enjoy same-day home delivery.'
+        }
+        extraContent={
+          <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-emerald-50">
+            <div className="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl border border-white/15">
+              <ShieldCheck className="w-4 h-4 text-emerald-300" />
               <span>{language === 'bn' ? '১০০% ফরমালিনমুক্ত ও নিরাপদ' : '100% Quality & Origin Checked'}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-xl border border-white/10">
-              <Truck className="w-4 h-4 text-teal-400" />
+            <div className="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl border border-white/15">
+              <Truck className="w-4 h-4 text-teal-300" />
               <span>{language === 'bn' ? 'দ্রুত হোম ডেলিভারি' : 'Local Fast Van Delivery'}</span>
             </div>
-            <div className="flex items-center gap-1.5 bg-black/30 px-3 py-1.5 rounded-xl border border-white/10">
-              <BadgeCheck className="w-4 h-4 text-amber-400" />
+            <div className="flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl border border-white/15">
+              <BadgeCheck className="w-4 h-4 text-amber-300" />
               <span>{language === 'bn' ? 'খুচরা বিক্রেতা গ্যারান্টি' : 'Verified Retailer Guarantee'}</span>
             </div>
           </div>
-        </div>
-
-        {/* Decorative Graphic Element */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-400 via-transparent to-transparent hidden md:block" />
-      </div>
+        }
+      />
 
       {/* Sticky Cart Top-Pill Bar for Mobile / Quick View */}
       {cart.length > 0 && (
@@ -519,29 +513,30 @@ export const CustomerMarketplace: React.FC<CustomerMarketplaceProps> = ({
           )}
 
           {!loading && products.length === 0 && !error && (
-            <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 p-8 space-y-3 shadow-xs">
-              <Store className="w-12 h-12 text-stone-300 mx-auto" />
-              <h3 className="text-base font-bold text-stone-800">
-                {language === 'bn' ? 'কোনো পণ্য পাওয়া যায়নি' : 'No Retail Products Found'}
-              </h3>
-              <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                {language === 'bn'
+            <RoleEmptyState
+              role="consumer"
+              language={language}
+              title={language === 'bn' ? 'কোনো পণ্য পাওয়া যায়নি' : 'No Retail Products Found'}
+              description={
+                language === 'bn'
                   ? 'এই ক্যাটাগরি বা জেলায় বর্তমানে কোনো খুচরা বিক্রেতা পণ্য পোস্ট করেননি।'
-                  : 'No retail products matching your current filters. Try selecting "All" or a different category.'}
-              </p>
-              <button
-                onClick={() => {
-                  setSelectedCategory('All');
-                  setSelectedDistrict('All');
-                  setSelectedUpazila('All');
-                  setSearchQuery('');
-                  fetchProducts();
-                }}
-                className="mt-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all"
-              >
-                {language === 'bn' ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
-              </button>
-            </div>
+                  : 'No retail products matching your current filters. Try selecting "All" or a different category.'
+              }
+              action={
+                <MotionButton
+                  onClick={() => {
+                    setSelectedCategory('All');
+                    setSelectedDistrict('All');
+                    setSelectedUpazila('All');
+                    setSearchQuery('');
+                    fetchProducts();
+                  }}
+                  className="cta-shimmer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  {language === 'bn' ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
+                </MotionButton>
+              }
+            />
           )}
 
           {/* Social Feed Cards List */}
