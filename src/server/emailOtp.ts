@@ -18,8 +18,12 @@ export const EMAIL_OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 export const EMAIL_OTP_MAX_SENDS_PER_HOUR = 5;
 const SEND_WINDOW_MS = 60 * 60 * 1000;
 
+export type OtpIntent = 'register' | 'login';
+
 interface OtpRecord {
   email: string;
+  role: string;
+  intent: OtpIntent;
   otpHash: string;
   expiresAt: number;
   attempts: number;
@@ -63,8 +67,12 @@ function hashSecret(): string {
   );
 }
 
-function hashOtp(email: string, otp: string): string {
-  return crypto.createHmac('sha256', hashSecret()).update(`${email}:${otp}`).digest('hex');
+function otpKey(email: string, role: string, intent: OtpIntent): string {
+  return `${email}::${role}::${intent}`;
+}
+
+function hashOtp(email: string, role: string, intent: OtpIntent, otp: string): string {
+  return crypto.createHmac('sha256', hashSecret()).update(`${email}:${role}:${intent}:${otp}`).digest('hex');
 }
 
 async function ensureTable(): Promise<void> {
@@ -73,14 +81,36 @@ async function ensureTable(): Promise<void> {
     tableInitPromise = neonPool
       .query(`
         CREATE TABLE IF NOT EXISTS email_otps (
-          email TEXT PRIMARY KEY,
+          email TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'farmer',
+          intent TEXT NOT NULL DEFAULT 'register',
           otp_hash TEXT NOT NULL,
           expires_at BIGINT NOT NULL,
           attempts INTEGER NOT NULL DEFAULT 0,
           last_sent_at BIGINT NOT NULL,
           send_count INTEGER NOT NULL DEFAULT 1,
-          window_start BIGINT NOT NULL
-        )
+          window_start BIGINT NOT NULL,
+          PRIMARY KEY (email, role, intent)
+        );
+        ALTER TABLE email_otps ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'farmer';
+        ALTER TABLE email_otps ADD COLUMN IF NOT EXISTS intent TEXT NOT NULL DEFAULT 'register';
+        DO $$
+        DECLARE
+          pk_cols INTEGER;
+        BEGIN
+          SELECT array_length(con.conkey, 1) INTO pk_cols
+          FROM pg_constraint con
+          JOIN pg_class rel ON rel.oid = con.conrelid
+          JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+          WHERE rel.relname = 'email_otps'
+            AND nsp.nspname = 'public'
+            AND con.contype = 'p'
+          LIMIT 1;
+          IF pk_cols IS NOT NULL AND pk_cols < 3 THEN
+            ALTER TABLE email_otps DROP CONSTRAINT IF EXISTS email_otps_pkey;
+            ALTER TABLE email_otps ADD PRIMARY KEY (email, role, intent);
+          END IF;
+        END $$;
       `)
       .then(() => {
         tableReady = true;
@@ -92,15 +122,20 @@ async function ensureTable(): Promise<void> {
   await tableInitPromise;
 }
 
-async function getRecord(email: string): Promise<OtpRecord | null> {
+async function getRecord(email: string, role: string, intent: OtpIntent): Promise<OtpRecord | null> {
   if (neonPool) {
     try {
       await ensureTable();
-      const r = await neonPool.query('SELECT * FROM email_otps WHERE email = $1', [email]);
+      const r = await neonPool.query(
+        'SELECT * FROM email_otps WHERE email = $1 AND role = $2 AND intent = $3',
+        [email, role, intent]
+      );
       if (r.rows.length === 0) return null;
       const row = r.rows[0];
       return {
         email: row.email,
+        role: row.role || role,
+        intent: (row.intent as OtpIntent) || intent,
         otpHash: row.otp_hash,
         expiresAt: Number(row.expires_at),
         attempts: Number(row.attempts),
@@ -112,21 +147,21 @@ async function getRecord(email: string): Promise<OtpRecord | null> {
       console.warn('[EmailOTP] Neon read failed, using memory store:', err?.message || err);
     }
   }
-  return memStore.get(email) || null;
+  return memStore.get(otpKey(email, role, intent)) || null;
 }
 
 async function saveRecord(rec: OtpRecord): Promise<void> {
-  memStore.set(rec.email, rec);
+  memStore.set(otpKey(rec.email, rec.role, rec.intent), rec);
   if (neonPool) {
     try {
       await ensureTable();
       await neonPool.query(
-        `INSERT INTO email_otps (email, otp_hash, expires_at, attempts, last_sent_at, send_count, window_start)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)
-         ON CONFLICT (email) DO UPDATE SET
+        `INSERT INTO email_otps (email, role, intent, otp_hash, expires_at, attempts, last_sent_at, send_count, window_start)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         ON CONFLICT (email, role, intent) DO UPDATE SET
            otp_hash = EXCLUDED.otp_hash, expires_at = EXCLUDED.expires_at, attempts = EXCLUDED.attempts,
            last_sent_at = EXCLUDED.last_sent_at, send_count = EXCLUDED.send_count, window_start = EXCLUDED.window_start`,
-        [rec.email, rec.otpHash, rec.expiresAt, rec.attempts, rec.lastSentAt, rec.sendCount, rec.windowStart]
+        [rec.email, rec.role, rec.intent, rec.otpHash, rec.expiresAt, rec.attempts, rec.lastSentAt, rec.sendCount, rec.windowStart]
       );
     } catch (err: any) {
       console.warn('[EmailOTP] Neon write failed (memory store used):', err?.message || err);
@@ -134,12 +169,12 @@ async function saveRecord(rec: OtpRecord): Promise<void> {
   }
 }
 
-async function deleteRecord(email: string): Promise<void> {
-  memStore.delete(email);
+async function deleteRecord(email: string, role: string, intent: OtpIntent): Promise<void> {
+  memStore.delete(otpKey(email, role, intent));
   if (neonPool) {
     try {
       await ensureTable();
-      await neonPool.query('DELETE FROM email_otps WHERE email = $1', [email]);
+      await neonPool.query('DELETE FROM email_otps WHERE email = $1 AND role = $2 AND intent = $3', [email, role, intent]);
     } catch {}
   }
 }
@@ -265,14 +300,19 @@ async function deliverOtpEmail(email: string, otp: string): Promise<{ ok: boolea
   return { ok: true };
 }
 
-export async function requestEmailOtp(rawEmail: string): Promise<OtpResult> {
+export async function requestEmailOtp(
+  rawEmail: string,
+  rawRole = 'farmer',
+  intent: OtpIntent = 'register'
+): Promise<OtpResult> {
   const email = normalizeEmail(rawEmail);
+  const role = String(rawRole || 'farmer').trim().toLowerCase();
   if (!isValidEmail(email)) {
     return { ok: false, status: 400, code: 'INVALID_EMAIL', error: 'Please enter a valid email address.' };
   }
 
   const now = Date.now();
-  const existing = await getRecord(email);
+  const existing = await getRecord(email, role, intent);
   let sendCount = 1;
   let windowStart = now;
 
@@ -310,7 +350,9 @@ export async function requestEmailOtp(rawEmail: string): Promise<OtpResult> {
 
   await saveRecord({
     email,
-    otpHash: hashOtp(email, otp),
+    role,
+    intent,
+    otpHash: hashOtp(email, role, intent, otp),
     expiresAt: now + EMAIL_OTP_TTL_MS,
     attempts: 0,
     lastSentAt: now,
@@ -326,34 +368,40 @@ export async function requestEmailOtp(rawEmail: string): Promise<OtpResult> {
   };
 }
 
-export async function verifyEmailOtp(rawEmail: string, rawOtp: string): Promise<OtpResult> {
+export async function verifyEmailOtp(
+  rawEmail: string,
+  rawOtp: string,
+  rawRole = 'farmer',
+  intent: OtpIntent = 'register'
+): Promise<OtpResult> {
   const email = normalizeEmail(rawEmail);
+  const role = String(rawRole || 'farmer').trim().toLowerCase();
   const otp = String(rawOtp || '').replace(/\D/g, '');
   if (!isValidEmail(email) || otp.length !== 6) {
     return { ok: false, status: 400, code: 'INVALID_OTP_FORMAT', error: 'Enter the 6-digit code sent to your email.' };
   }
 
-  const rec = await getRecord(email);
+  const rec = await getRecord(email, role, intent);
   if (!rec) {
-    return { ok: false, status: 400, code: 'OTP_NOT_FOUND', error: 'No active code for this email. Please request a new one.' };
+    return { ok: false, status: 400, code: 'OTP_NOT_FOUND', error: 'No active code for this email and role. Please request a new one.' };
   }
   if (Date.now() > rec.expiresAt) {
-    await deleteRecord(email);
+    await deleteRecord(email, role, intent);
     return { ok: false, status: 400, code: 'OTP_EXPIRED', error: 'This code has expired. Please request a new one.' };
   }
   if (rec.attempts >= EMAIL_OTP_MAX_ATTEMPTS) {
-    await deleteRecord(email);
+    await deleteRecord(email, role, intent);
     return { ok: false, status: 429, code: 'OTP_TOO_MANY_ATTEMPTS', error: 'Too many wrong attempts. Please request a new code.' };
   }
 
   const expected = Buffer.from(rec.otpHash, 'hex');
-  const actual = Buffer.from(hashOtp(email, otp), 'hex');
+  const actual = Buffer.from(hashOtp(email, role, intent, otp), 'hex');
   const match = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 
   if (!match) {
     rec.attempts += 1;
     if (rec.attempts >= EMAIL_OTP_MAX_ATTEMPTS) {
-      await deleteRecord(email);
+      await deleteRecord(email, role, intent);
       return { ok: false, status: 429, code: 'OTP_TOO_MANY_ATTEMPTS', error: 'Too many wrong attempts. Please request a new code.' };
     }
     await saveRecord(rec);
@@ -365,6 +413,6 @@ export async function verifyEmailOtp(rawEmail: string, rawOtp: string): Promise<
     };
   }
 
-  await deleteRecord(email); // single use
+  await deleteRecord(email, role, intent); // single use
   return { ok: true, status: 200 };
 }

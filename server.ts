@@ -974,83 +974,182 @@ function userRowToSafeUser(user: any, rawToken: string, nowIso: string) {
   };
 }
 
-async function findUserByEmailAny(email: string): Promise<any | null> {
+const PUBLIC_ROLES = ['farmer', 'wholesaler', 'retailer', 'consumer'] as const;
+type PublicRole = (typeof PUBLIC_ROLES)[number];
+
+function isPublicRole(role: unknown): role is PublicRole {
+  return PUBLIC_ROLES.includes(String(role || '').trim().toLowerCase() as PublicRole);
+}
+
+async function getPublicRolesByEmail(
+  rawEmail: string
+): Promise<{ existingRoles: PublicRole[]; availableRoles: PublicRole[] }> {
+  const email = normalizeEmail(rawEmail);
+  const found = new Set<PublicRole>();
+  if (email && isNeonConfigured) {
+    try {
+      const r = await pool.query(
+        `SELECT DISTINCT role FROM users
+         WHERE LOWER(TRIM(email)) = $1
+           AND role IN ('farmer', 'wholesaler', 'retailer', 'consumer')`,
+        [email]
+      );
+      for (const row of r.rows) {
+        if (isPublicRole(row.role)) found.add(row.role);
+      }
+    } catch (e) {
+      console.warn('[Neon] getPublicRolesByEmail error:', e);
+    }
+  }
+  if (email && (!isNeonConfigured || found.size === 0)) {
+    try {
+      const rows = db
+        .prepare(
+          `SELECT DISTINCT role FROM users
+           WHERE LOWER(TRIM(email)) = ?
+             AND role IN ('farmer', 'wholesaler', 'retailer', 'consumer')`
+        )
+        .all(email) as Array<{ role?: string }>;
+      for (const row of rows) {
+        if (isPublicRole(row.role)) found.add(row.role);
+      }
+    } catch {}
+  }
+  const existingRoles = PUBLIC_ROLES.filter((r) => found.has(r));
+  const availableRoles = PUBLIC_ROLES.filter((r) => !found.has(r));
+  return { existingRoles, availableRoles };
+}
+
+async function findUserByEmailAndRole(rawEmail: string, rawRole: string): Promise<any | null> {
+  const email = normalizeEmail(rawEmail);
+  const role = String(rawRole || '').trim().toLowerCase();
+  if (!email || !isPublicRole(role)) return null;
   if (isNeonConfigured) {
     try {
-      const r = await pool.query('SELECT * FROM users WHERE lower(email) = $1 LIMIT 1', [email]);
+      const r = await pool.query(
+        'SELECT * FROM users WHERE LOWER(TRIM(email)) = $1 AND role = $2 LIMIT 1',
+        [email, role]
+      );
       if (r.rows.length > 0) return r.rows[0];
     } catch (e) {
-      console.warn('[Neon] email lookup error:', e);
+      console.warn('[Neon] email+role lookup error:', e);
     }
   }
   try {
-    return (db.prepare('SELECT * FROM users WHERE lower(email) = ? LIMIT 1').get(email) as any) || null;
+    return (
+      (db
+        .prepare('SELECT * FROM users WHERE LOWER(TRIM(email)) = ? AND role = ? LIMIT 1')
+        .get(email, role) as any) || null
+    );
   } catch {
     return null;
   }
 }
 
-async function findUserByPhonesAny(variants: string[]): Promise<any | null> {
+async function findUserByPhonesAndRole(variants: string[], role: string): Promise<any | null> {
   if (isNeonConfigured) {
     try {
-      const r = await pool.query('SELECT * FROM users WHERE phone = ANY($1::text[]) LIMIT 1', [variants]);
+      const r = await pool.query(
+        'SELECT * FROM users WHERE phone = ANY($1::text[]) AND role = $2 LIMIT 1',
+        [variants, role]
+      );
       if (r.rows.length > 0) return r.rows[0];
     } catch (e) {
-      console.warn('[Neon] phone lookup error:', e);
+      console.warn('[Neon] phone+role lookup error:', e);
     }
   }
   try {
     const ph = variants.map(() => '?').join(',');
-    return (db.prepare(`SELECT * FROM users WHERE phone IN (${ph}) LIMIT 1`).get(...variants) as any) || null;
+    return (
+      (db
+        .prepare(`SELECT * FROM users WHERE phone IN (${ph}) AND role = ? LIMIT 1`)
+        .get(...variants, role) as any) || null
+    );
   } catch {
     return null;
   }
 }
 
 /**
- * Shared completion step for Google / Email-OTP registration.
+ * Shared completion step for Google / Email-OTP registration and login.
  * The email has ALREADY been proven (Firebase Google token or email OTP).
+ * Strictly scoped by (LOWER(email), role) — never logs into a different role.
  */
 async function completeEmailVerifiedAuth(
   req: express.Request,
   res: express.Response,
-  opts: { email: string; provider: 'google' | 'email-otp'; firebaseUid: string | null; body: any; v: any }
+  opts: {
+    email: string;
+    provider: 'google' | 'email-otp';
+    firebaseUid: string | null;
+    body: any;
+    v: any;
+    intent?: 'register' | 'login';
+  }
 ) {
-  const { email, provider, firebaseUid, body, v } = opts;
+  const { provider, firebaseUid, body, v } = opts;
+  const email = normalizeEmail(opts.email);
+  const selectedRole = String(v.role || '').trim().toLowerCase();
+  const intent: 'register' | 'login' = opts.intent === 'login' ? 'login' : 'register';
   const nowIso = new Date().toISOString();
 
-  // Existing account for this verified email -> sign in (no duplicates), mark verified
-  const existingByEmail = await findUserByEmailAny(email);
-  if (existingByEmail) {
+  if (!isPublicRole(selectedRole)) {
+    return res.status(400).json({ error: 'Invalid public role selected.' });
+  }
+
+  const { existingRoles, availableRoles } = await getPublicRolesByEmail(email);
+  const existingForRole = await findUserByEmailAndRole(email, selectedRole);
+
+  if (intent === 'login') {
+    if (!existingForRole) {
+      return res.status(404).json({
+        error: 'ROLE_NOT_FOUND',
+        code: 'ROLE_NOT_FOUND',
+        message: 'No account found for this email and role.',
+        existingRoles,
+        availableRoles,
+      });
+    }
     try {
       if (isNeonConfigured) {
         await pool.query(
           'UPDATE users SET is_verified = true, verified = true, firebase_uid = COALESCE(firebase_uid, $2), last_login_at = $3 WHERE id = $1',
-          [existingByEmail.id, firebaseUid, nowIso]
+          [existingForRole.id, firebaseUid, nowIso]
         );
       }
     } catch {}
     try {
-      db.prepare('UPDATE users SET is_verified = 1, verified = 1, last_login_at = ? WHERE id = ?').run(nowIso, existingByEmail.id);
+      db.prepare('UPDATE users SET is_verified = 1, verified = 1, last_login_at = ? WHERE id = ?').run(nowIso, existingForRole.id);
     } catch {}
-    const { rawToken } = await createSession(existingByEmail.id, existingByEmail.role, req);
+    const { rawToken } = await createSession(existingForRole.id, existingForRole.role, req);
     res.cookie(SESSION_COOKIE_NAME, rawToken, SESSION_COOKIE_OPTIONS);
     try {
-      jsonDb.updateUser(existingByEmail.id, { sessionToken: rawToken, lastLoginAt: nowIso });
+      jsonDb.updateUser(existingForRole.id, { sessionToken: rawToken, lastLoginAt: nowIso });
     } catch {}
     return res.json({
       success: true,
       existing: true,
-      message: 'An account with this email already exists. You have been signed in.',
+      message: 'Signed in successfully.',
       token: rawToken,
-      user: userRowToSafeUser(existingByEmail, rawToken, nowIso),
+      user: userRowToSafeUser(existingForRole, rawToken, nowIso),
     });
   }
 
-  const existingByPhone = await findUserByPhonesAny(v.phoneVariants);
+  // intent === 'register': NEVER hijack into an existing different role!
+  if (existingForRole || existingRoles.includes(selectedRole)) {
+    return res.status(409).json({
+      error: 'ROLE_ALREADY_EXISTS',
+      code: 'ROLE_ALREADY_EXISTS',
+      message: 'An account with this email and role already exists.',
+      existingRoles,
+      availableRoles,
+    });
+  }
+
+  const existingByPhone = await findUserByPhonesAndRole(v.phoneVariants, selectedRole);
   if (existingByPhone) {
     return res.status(409).json({
-      error: 'Account with this number already exists',
+      error: 'Account with this number already exists for this role',
       code: 'PHONE_ALREADY_EXISTS',
     });
   }
@@ -1078,7 +1177,17 @@ async function completeEmailVerifiedAuth(
       );
     } catch (e: any) {
       if (e?.code === '23505') {
-        return res.status(409).json({ error: 'Account with this number already exists', code: 'PHONE_ALREADY_EXISTS' });
+        const detail = String(e?.constraint || e?.detail || '').toLowerCase();
+        if (detail.includes('email')) {
+          const roles = await getPublicRolesByEmail(email);
+          return res.status(409).json({
+            error: 'ROLE_ALREADY_EXISTS',
+            code: 'ROLE_ALREADY_EXISTS',
+            existingRoles: roles.existingRoles,
+            availableRoles: roles.availableRoles,
+          });
+        }
+        return res.status(409).json({ error: 'Account with this number already exists for this role', code: 'PHONE_ALREADY_EXISTS' });
       }
       console.error('[Neon] email-verified user insert failed:', e?.message || e);
       return res.status(500).json({ error: 'Failed to create user account in cloud database.' });
@@ -1145,11 +1254,22 @@ async function completeEmailVerifiedAuth(
   });
 }
 
-// Option A: Google (Firebase) sign-in -> register or log in
+// Option A: Google (Firebase) sign-in -> register or log in (strictly role-scoped)
 app.post('/api/auth/google-register-login', async (req, res) => {
   try {
-    const v = validateEmailRegistrationBody(req.body);
-    if (!v.ok) return res.status(400).json({ error: v.error });
+    const intent: 'register' | 'login' = req.body?.intent === 'login' ? 'login' : 'register';
+    let v: any;
+    if (intent === 'login') {
+      const role = String(req.body?.role || '').trim().toLowerCase();
+      if (!isPublicRole(role)) {
+        return res.status(400).json({ error: 'Invalid role selected.' });
+      }
+      v = { role };
+    } else {
+      const validated = validateEmailRegistrationBody(req.body);
+      if (!validated.ok) return res.status(400).json({ error: validated.error });
+      v = validated;
+    }
 
     let google;
     try {
@@ -1160,7 +1280,7 @@ app.post('/api/auth/google-register-login', async (req, res) => {
       return res.status(status).json({ error: err?.message || 'Google verification failed.', code });
     }
     return await completeEmailVerifiedAuth(req, res, {
-      email: google.email, provider: 'google', firebaseUid: google.uid, body: req.body, v,
+      email: google.email, provider: 'google', firebaseUid: google.uid, body: req.body, v, intent,
     });
   } catch (err: any) {
     console.error('google-register-login error:', err);
@@ -1168,17 +1288,58 @@ app.post('/api/auth/google-register-login', async (req, res) => {
   }
 });
 
-// Option B step 1: send 6-digit OTP to any email (free SMTP / Resend)
+// Option B step 1: send 6-digit OTP to any email (strictly scoped by email + role + intent)
 app.post('/api/auth/send-email-otp', async (req, res) => {
   try {
-    const result = await requestEmailOtp(req.body?.email);
+    const email = normalizeEmail(req.body?.email);
+    const role = String(req.body?.role || 'farmer').trim().toLowerCase();
+    const intent: 'register' | 'login' = req.body?.intent === 'login' ? 'login' : 'register';
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address.', code: 'INVALID_EMAIL' });
+    }
+    if (!isPublicRole(role)) {
+      return res.status(400).json({ success: false, error: 'Invalid public role selected.', code: 'INVALID_ROLE' });
+    }
+
+    const { existingRoles, availableRoles } = await getPublicRolesByEmail(email);
+
+    if (intent === 'register' && existingRoles.includes(role)) {
+      return res.status(409).json({
+        success: false,
+        error: 'ROLE_ALREADY_EXISTS',
+        code: 'ROLE_ALREADY_EXISTS',
+        existingRoles,
+        availableRoles,
+      });
+    }
+
+    if (intent === 'login' && !existingRoles.includes(role)) {
+      return res.status(404).json({
+        success: false,
+        error: 'ROLE_NOT_FOUND',
+        code: 'ROLE_NOT_FOUND',
+        existingRoles,
+        availableRoles,
+      });
+    }
+
+    const result = await requestEmailOtp(email, role, intent);
     if (!result.ok) {
       return res.status(result.status).json({
-        success: false, error: result.error, code: result.code, cooldownSeconds: result.cooldownSeconds,
+        success: false,
+        error: result.error,
+        code: result.code,
+        cooldownSeconds: result.cooldownSeconds,
+        existingRoles,
+        availableRoles,
       });
     }
     return res.json({
+      ok: true,
       success: true,
+      existingRoles,
+      availableRoles,
       message: 'A 6-digit verification code has been sent to your email.',
       cooldownSeconds: result.cooldownSeconds,
       expiresInSeconds: result.expiresInSeconds,
@@ -1189,21 +1350,31 @@ app.post('/api/auth/send-email-otp', async (req, res) => {
   }
 });
 
-// Option B step 2: verify OTP, then register or log in
+// Option B step 2: verify OTP, then register or log in (strictly scoped by email + role + intent)
 app.post('/api/auth/verify-email-otp', async (req, res) => {
   try {
     const email = normalizeEmail(req.body?.email);
+    const role = String(req.body?.role || 'farmer').trim().toLowerCase();
+    const intent: 'register' | 'login' = req.body?.intent === 'login' ? 'login' : 'register';
+
     if (!isValidEmail(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    if (!isPublicRole(role)) return res.status(400).json({ error: 'Invalid public role selected.' });
 
-    const v = validateEmailRegistrationBody(req.body);
-    if (!v.ok) return res.status(400).json({ error: v.error });
+    let v: any;
+    if (intent === 'login') {
+      v = { role };
+    } else {
+      const validated = validateEmailRegistrationBody(req.body);
+      if (!validated.ok) return res.status(400).json({ error: validated.error });
+      v = validated;
+    }
 
-    const otpResult = await verifyEmailOtp(email, req.body?.otp);
+    const otpResult = await verifyEmailOtp(email, req.body?.otp, role, intent);
     if (!otpResult.ok) {
       return res.status(otpResult.status).json({ error: otpResult.error, code: otpResult.code });
     }
     return await completeEmailVerifiedAuth(req, res, {
-      email, provider: 'email-otp', firebaseUid: null, body: req.body, v,
+      email, provider: 'email-otp', firebaseUid: null, body: req.body, v, intent,
     });
   } catch (err: any) {
     console.error('verify-email-otp error:', err);
@@ -1220,6 +1391,7 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const cleanIdentifier = String(identifier).trim();
+    const normalizedEmailIdentifier = cleanIdentifier.toLowerCase();
     const phoneVariants = getPhoneLookupVariants(cleanIdentifier);
     const lookupPhones = phoneVariants.length > 0 ? phoneVariants : [cleanIdentifier];
 
@@ -1228,8 +1400,8 @@ app.post('/api/auth/login', async (req, res) => {
     // 1. Check Neon PostgreSQL
     if (isNeonConfigured) {
       try {
-        let q = 'SELECT * FROM users WHERE (phone = ANY($1::text[]) OR email = $2)';
-        const params: any[] = [lookupPhones, cleanIdentifier];
+        let q = 'SELECT * FROM users WHERE (phone = ANY($1::text[]) OR LOWER(TRIM(email)) = $2)';
+        const params: any[] = [lookupPhones, normalizedEmailIdentifier];
         if (role) {
           q += ' AND role = $3';
           params.push(role);
@@ -1247,8 +1419,8 @@ app.post('/api/auth/login', async (req, res) => {
     // Fallback to SQLite if not found in Neon
     if (!user) {
       const placeholders = lookupPhones.map(() => '?').join(',');
-      let query = `SELECT * FROM users WHERE (phone IN (${placeholders}) OR email = ?)`;
-      const params: any[] = [...lookupPhones, cleanIdentifier];
+      let query = `SELECT * FROM users WHERE (phone IN (${placeholders}) OR LOWER(TRIM(email)) = ?)`;
+      const params: any[] = [...lookupPhones, normalizedEmailIdentifier];
       if (role) {
         query += ' AND role = ?';
         params.push(role);
@@ -1258,6 +1430,17 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     if (!user) {
+      if (role && isPublicRole(role) && cleanIdentifier.includes('@')) {
+        const { existingRoles, availableRoles } = await getPublicRolesByEmail(normalizedEmailIdentifier);
+        if (existingRoles.length > 0 && !existingRoles.includes(role)) {
+          return res.status(404).json({
+            error: 'ROLE_NOT_FOUND',
+            code: 'ROLE_NOT_FOUND',
+            existingRoles,
+            availableRoles,
+          });
+        }
+      }
       return res.status(401).json({ error: 'No account found with these credentials. Please register first.' });
     }
 

@@ -19,7 +19,7 @@ export function initDatabase() {
       role TEXT NOT NULL,
       name TEXT NOT NULL,
       name_bn TEXT,
-      phone TEXT UNIQUE NOT NULL,
+      phone TEXT NOT NULL,
       email TEXT,
       password_hash TEXT NOT NULL,
       district TEXT NOT NULL,
@@ -211,6 +211,37 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_sqlite_sessions_token_hash ON sessions(token_hash);
     CREATE INDEX IF NOT EXISTS idx_sqlite_sessions_user_id ON sessions(user_id);
   `);
+
+  // Idempotent SQLite multi-role migration: drop legacy single-column UNIQUE on phone if present,
+  // normalize emails, and enforce composite uniqueness on (LOWER(email), role) & (phone, role).
+  try {
+    const tableSqlRow = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get() as { sql?: string } | undefined;
+    if (tableSqlRow?.sql && /phone\s+TEXT\s+UNIQUE/i.test(tableSqlRow.sql)) {
+      db.pragma('foreign_keys = OFF');
+      const tmpTableSql = tableSqlRow.sql
+        .replace(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"users"|`users`|users)/i, 'CREATE TABLE users_multi_role_tmp')
+        .replace(/phone\s+TEXT\s+UNIQUE/i, 'phone TEXT');
+      const migrateUsers = db.transaction(() => {
+        db.exec(`
+          DROP TABLE IF EXISTS users_multi_role_tmp;
+          ${tmpTableSql};
+          INSERT INTO users_multi_role_tmp SELECT * FROM users;
+          DROP TABLE users;
+          ALTER TABLE users_multi_role_tmp RENAME TO users;
+        `);
+      });
+      migrateUsers();
+      db.pragma('foreign_keys = ON');
+    }
+    db.exec(`
+      UPDATE users SET email = LOWER(TRIM(email)) WHERE email IS NOT NULL AND email <> LOWER(TRIM(email));
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_lower_email_role ON users (LOWER(email), role) WHERE email IS NOT NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone_role ON users (phone, role);
+    `);
+  } catch (err) {
+    db.pragma('foreign_keys = ON');
+    console.warn('[SQLite] users multi-role migration warning:', err);
+  }
 
   try {
     db.prepare("ALTER TABLE orders ADD COLUMN order_status TEXT DEFAULT 'pending'").run();

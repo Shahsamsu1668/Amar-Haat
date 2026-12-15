@@ -48,7 +48,7 @@ export async function initNeonDatabase(): Promise<void> {
           role TEXT NOT NULL,
           name TEXT NOT NULL,
           name_bn TEXT,
-          phone TEXT UNIQUE NOT NULL,
+          phone TEXT NOT NULL,
           email TEXT,
           password_hash TEXT NOT NULL,
           password_algo TEXT DEFAULT 'bcrypt',
@@ -79,6 +79,68 @@ export async function initNeonDatabase(): Promise<void> {
       `);
     } catch (err: any) {
       console.warn('[Neon] users table init warning:', err.message);
+    }
+
+    // 1b. Idempotent multi-role migration: allow up to 1 account per (email, role) and (phone, role)
+    try {
+      await client.query(`
+        UPDATE users
+        SET email = LOWER(TRIM(email))
+        WHERE email IS NOT NULL AND email <> LOWER(TRIM(email));
+
+        DO $$
+        DECLARE
+          r RECORD;
+        BEGIN
+          FOR r IN (
+            SELECT con.conname
+            FROM pg_constraint con
+            JOIN pg_class rel ON rel.oid = con.conrelid
+            JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+            WHERE rel.relname = 'users'
+              AND nsp.nspname = 'public'
+              AND con.contype = 'u'
+              AND array_length(con.conkey, 1) = 1
+              AND EXISTS (
+                SELECT 1 FROM pg_attribute att
+                WHERE att.attrelid = rel.oid
+                  AND att.attnum = con.conkey[1]
+                  AND att.attname IN ('email', 'firebase_uid', 'phone')
+              )
+          ) LOOP
+            EXECUTE format('ALTER TABLE users DROP CONSTRAINT IF EXISTS %I', r.conname);
+          END LOOP;
+        END $$;
+
+        DO $$
+        DECLARE
+          idx RECORD;
+        BEGIN
+          FOR idx IN (
+            SELECT indexname
+            FROM pg_indexes
+            WHERE schemaname = 'public'
+              AND tablename = 'users'
+              AND indexdef ~* 'CREATE UNIQUE INDEX'
+              AND (
+                indexdef ~* '\\(\\s*(lower\\()?\\s*email\\s*\\)?\\s*\\)'
+                OR indexdef ~* '\\(\\s*firebase_uid\\s*\\)'
+                OR indexdef ~* '\\(\\s*phone\\s*\\)'
+              )
+          ) LOOP
+            EXECUTE format('DROP INDEX IF EXISTS %I', idx.indexname);
+          END LOOP;
+        END $$;
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_lower_email_role
+          ON users (LOWER(email), role)
+          WHERE email IS NOT NULL;
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone_role
+          ON users (phone, role);
+      `);
+    } catch (err: any) {
+      console.warn('[Neon] users multi-role migration warning:', err.message);
     }
 
     // 2. Server-side revocable sessions table

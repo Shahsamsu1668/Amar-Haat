@@ -16,6 +16,24 @@ import {
 
 const BASE_URL = '';
 
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  existingRoles?: string[];
+  availableRoles?: string[];
+  data?: any;
+
+  constructor(message: string, status: number, data?: any) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = data?.code;
+    this.existingRoles = Array.isArray(data?.existingRoles) ? data.existingRoles : undefined;
+    this.availableRoles = Array.isArray(data?.availableRoles) ? data.availableRoles : undefined;
+    this.data = data;
+  }
+}
+
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const authHeaders: Record<string, string> = {};
   try {
@@ -40,13 +58,14 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     let errMsg = `Request failed: ${res.statusText}`;
+    let data: any = undefined;
     try {
-      const data = await res.json();
-      if (data && data.error) errMsg = data.error;
+      data = await res.json();
+      if (data && (data.message || data.error)) errMsg = data.message || data.error;
     } catch {
       // fallback
     }
-    throw new Error(errMsg);
+    throw new ApiError(errMsg, res.status, data);
   }
 
   return res.json();
@@ -78,21 +97,33 @@ export const authApi = {
     });
   },
 
-  async googleRegisterLogin(payload: Record<string, any> & { idToken: string }): Promise<{ success: boolean; user: User; token?: string; message?: string; existing?: boolean }> {
+  async googleRegisterLogin(payload: Record<string, any> & { idToken: string; intent?: 'register' | 'login' }): Promise<{ success: boolean; user: User; token?: string; message?: string; existing?: boolean }> {
     return fetchJson('/api/auth/google-register-login', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 
-  async sendEmailOtp(email: string): Promise<{ success: boolean; message?: string; cooldownSeconds?: number; expiresInSeconds?: number }> {
+  async sendEmailOtp(
+    email: string,
+    role = 'farmer',
+    intent: 'register' | 'login' = 'register'
+  ): Promise<{
+    ok?: boolean;
+    success: boolean;
+    existingRoles?: string[];
+    availableRoles?: string[];
+    message?: string;
+    cooldownSeconds?: number;
+    expiresInSeconds?: number;
+  }> {
     return fetchJson('/api/auth/send-email-otp', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, role, intent }),
     });
   },
 
-  async verifyEmailOtp(payload: Record<string, any> & { email: string; otp: string }): Promise<{ success: boolean; user: User; token?: string; message?: string; existing?: boolean }> {
+  async verifyEmailOtp(payload: Record<string, any> & { email: string; otp: string; role?: string; intent?: 'register' | 'login' }): Promise<{ success: boolean; user: User; token?: string; message?: string; existing?: boolean }> {
     return fetchJson('/api/auth/verify-email-otp', {
       method: 'POST',
       body: JSON.stringify(payload),

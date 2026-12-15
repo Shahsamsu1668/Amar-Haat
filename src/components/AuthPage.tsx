@@ -16,7 +16,7 @@ import {
   isValidUpazilaForDistrict,
 } from '../utils/bdGeoData';
 import { DistrictSelect, UpazilaSelect } from './SearchableSelect';
-import { authApi } from '../services/api';
+import { authApi, ApiError } from '../services/api';
 import {
   signInWithGoogle,
   isFirebaseClientConfigured,
@@ -122,8 +122,28 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const [error, setError] = useState('');
   const [isConflictError, setIsConflictError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [roleConflict, setRoleConflict] = useState<{
+    type: 'register_exists' | 'login_missing';
+    existingRoles: PublicAuthRole[];
+    availableRoles: PublicAuthRole[];
+    email: string;
+  } | null>(null);
+  const [multiRoleNewNotice, setMultiRoleNewNotice] = useState<{
+    existingRoles: PublicAuthRole[];
+    targetRole: PublicAuthRole;
+  } | null>(null);
 
   const t = (en: string, bn: string) => (language === 'bn' ? bn : en);
+
+  const ROLE_LABELS: Record<PublicAuthRole, { en: string; bn: string }> = {
+    farmer: { en: 'Farmer', bn: 'কৃষক' },
+    wholesaler: { en: 'Wholesaler', bn: 'পাইকার' },
+    retailer: { en: 'Retailer', bn: 'খুচরা বিক্রেতা' },
+    consumer: { en: 'Consumer', bn: 'ভোক্তা' },
+  };
+
+  const formatRoleList = (roles: PublicAuthRole[]) =>
+    roles.map((r) => (language === 'bn' ? ROLE_LABELS[r].bn : ROLE_LABELS[r].en)).join(language === 'bn' ? ' ও ' : ', ');
 
 
   // Countdown timer for login lockout
@@ -162,6 +182,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     e.preventDefault();
     setError('');
     setIsConflictError(false);
+    setRoleConflict(null);
     setLoading(true);
 
     try {
@@ -179,6 +200,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           return;
         }
       } catch (backendErr: any) {
+        if (backendErr instanceof ApiError && backendErr.code === 'ROLE_NOT_FOUND') {
+          setRoleConflict({
+            type: 'login_missing',
+            existingRoles: (backendErr.existingRoles || []) as PublicAuthRole[],
+            availableRoles: (backendErr.availableRoles || []) as PublicAuthRole[],
+            email: loginIdentifier.trim().toLowerCase(),
+          });
+          setLoading(false);
+          return;
+        }
         // Strictly respect backend credential and verification rejections (401 / 403)
         const msg: string = (backendErr?.message || '').toLowerCase();
         const isAuthRejection =
@@ -335,13 +366,23 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   };
 
   const handleRegError = (err: any) => {
+    if (err instanceof ApiError && err.code === 'ROLE_ALREADY_EXISTS') {
+      setRoleConflict({
+        type: 'register_exists',
+        existingRoles: (err.existingRoles || []) as PublicAuthRole[],
+        availableRoles: (err.availableRoles || []) as PublicAuthRole[],
+        email: emailInput.trim().toLowerCase(),
+      });
+      setLoading(false);
+      return;
+    }
     const msg = String(err?.message || 'Registration failed.');
     if (msg.toLowerCase().includes('already exists') || msg.includes('409')) {
       setIsConflictError(true);
       setError(
         t(
-          'An account with this number already exists. Please sign in instead.',
-          'এই মোবাইল নম্বর দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।'
+          'An account with this number already exists for this role. Please sign in instead.',
+          'এই মোবাইল নম্বর দিয়ে এই ভূমিকায় ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।'
         )
       );
     } else {
@@ -354,6 +395,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   const handleGoogleRegister = async () => {
     setError('');
     setIsConflictError(false);
+    setRoleConflict(null);
     if (!isFormValid) {
       handleLockedClick();
       return;
@@ -377,7 +419,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       return;
     }
     try {
-      const res = await authApi.googleRegisterLogin({ ...buildRegPayload(), idToken });
+      const res = await authApi.googleRegisterLogin({ ...buildRegPayload(), idToken, intent: 'register' });
       if (!finishAuth(res)) {
         setError(t('Registration failed. Please try again.', 'নিবন্ধন সম্পন্ন হয়নি। আবার চেষ্টা করুন।'));
         setLoading(false);
@@ -387,11 +429,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     }
   };
 
-  // Option B step 1: instant optimistic transition to OTP view while dispatching in background
-  const handleSendEmailOtp = (e?: React.FormEvent) => {
+  // Option B step 1: check multi-role uniqueness on backend, then send OTP scoped by (email, role, 'register')
+  const handleSendEmailOtp = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setError('');
     setIsConflictError(false);
+    setRoleConflict(null);
+    setMultiRoleNewNotice(null);
     setEmailOtpInfo('');
     if (!isFormValid) {
       handleLockedClick();
@@ -406,28 +450,43 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setEmailInput(email);
     setEmailOtpCode('');
     setSendingOtp(true);
-    setRegStep(3);
+    setLoading(true);
 
-    void authApi
-      .sendEmailOtp(email)
-      .then((res) => {
-        setResendCooldown(res.cooldownSeconds ?? 60);
-        setEmailOtpInfo(t(`Code sent to ${email}.`, 'কোড পাঠানো হয়েছে'));
-      })
-      .catch((err: any) => {
-        setResendCooldown(0);
+    try {
+      const res = await authApi.sendEmailOtp(email, selectedRole, 'register');
+      if (res.existingRoles && res.existingRoles.length > 0) {
+        setMultiRoleNewNotice({
+          existingRoles: res.existingRoles as PublicAuthRole[],
+          targetRole: selectedRole,
+        });
+      }
+      setResendCooldown(res.cooldownSeconds ?? 60);
+      setEmailOtpInfo(t(`Code sent to ${email}.`, 'কোড পাঠানো হয়েছে'));
+      setRegStep(3);
+    } catch (err: any) {
+      setResendCooldown(0);
+      if (err instanceof ApiError && err.code === 'ROLE_ALREADY_EXISTS') {
+        setRoleConflict({
+          type: 'register_exists',
+          existingRoles: (err.existingRoles || []) as PublicAuthRole[],
+          availableRoles: (err.availableRoles || []) as PublicAuthRole[],
+          email,
+        });
+      } else {
         setError(err?.message || t('Could not send the code.', 'কোড পাঠানো যায়নি।'));
-      })
-      .finally(() => {
-        setSendingOtp(false);
-      });
+      }
+    } finally {
+      setSendingOtp(false);
+      setLoading(false);
+    }
   };
 
-  // Option B step 2: verify OTP and register / log in
+  // Option B step 2: verify OTP and create new role account
   const handleVerifyEmailOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsConflictError(false);
+    setRoleConflict(null);
     const code = normalizeDigits(emailOtpCode).replace(/\D/g, '');
     if (code.length !== 6) {
       setError(t('Paste the exact 6-digit code from your email.', 'ইমেইলে পাওয়া সঠিক ৬ সংখ্যার কোডটি লিখুন।'));
@@ -440,12 +499,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     }
     setLoading(true);
     try {
-      const res = await authApi.verifyEmailOtp({ ...buildRegPayload(), email: emailInput, otp: code });
+      const res = await authApi.verifyEmailOtp({
+        ...buildRegPayload(),
+        email: emailInput,
+        otp: code,
+        role: selectedRole,
+        intent: 'register',
+      });
       if (!finishAuth(res)) {
         setError(t('Verification failed. Please try again.', 'যাচাই সম্পন্ন হয়নি। আবার চেষ্টা করুন।'));
         setLoading(false);
       }
     } catch (err: any) {
+      if (err instanceof ApiError && err.code === 'ROLE_ALREADY_EXISTS') {
+        setRegStep(2);
+      }
       handleRegError(err);
     }
   };
@@ -622,6 +690,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setRegStep(1);
                   setError('');
                   setIsConflictError(false);
+                  setRoleConflict(null);
+                  setMultiRoleNewNotice(null);
                 }}
               />
             </div>
@@ -645,6 +715,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setRegStep(1);
                   setError('');
                   setIsConflictError(false);
+                  setRoleConflict(null);
+                  setMultiRoleNewNotice(null);
                 }}
                 className={`relative flex-1 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                   mode === 'login'
@@ -667,6 +739,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setMode('register');
                   setError('');
                   setIsConflictError(false);
+                  setRoleConflict(null);
+                  setMultiRoleNewNotice(null);
                 }}
                 className={`relative flex-1 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
                   mode === 'register'
@@ -703,7 +777,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       <button
                         key={r.id}
                         type="button"
-                        onClick={() => { setSelectedRole(r.id as PublicAuthRole); setError(''); }}
+                        onClick={() => {
+                          setSelectedRole(r.id as PublicAuthRole);
+                          setError('');
+                          setRoleConflict(null);
+                          setMultiRoleNewNotice(null);
+                        }}
                         className={`relative flex flex-col items-center justify-center py-2.5 px-2 rounded-xl transition-colors cursor-pointer ${
                           isSelected
                             ? 'text-white font-black'
@@ -786,19 +865,70 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
-                    {t('Mobile Phone Number', 'মোবাইল নম্বর')}
+                    {t('Mobile Phone Number or Email', 'মোবাইল নম্বর অথবা ইমেইল')}
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-stone-400 dark:text-stone-400 absolute left-3.5 top-3" />
                     <input
-                      type="tel"
+                      type="text"
                       required
                       value={loginIdentifier}
-                      onChange={(e) => setLoginIdentifier(e.target.value)}
-                      placeholder="017XXXXXXXX"
+                      onChange={(e) => {
+                        setLoginIdentifier(e.target.value);
+                        if (roleConflict?.type === 'login_missing') setRoleConflict(null);
+                      }}
+                      placeholder="017XXXXXXXX / email@example.com"
                       className="w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
                     />
                   </div>
+                  {roleConflict?.type === 'login_missing' && (
+                    <div
+                      role="alert"
+                      data-testid="login-role-not-found-warning"
+                      className="mt-2.5 p-3.5 rounded-2xl bg-amber-50/95 dark:bg-amber-950/75 border border-amber-400/80 dark:border-amber-500/60 text-amber-950 dark:text-amber-100 text-xs space-y-2 shadow-sm backdrop-blur-md"
+                    >
+                      <p className="font-bold leading-relaxed">
+                        {roleConflict.existingRoles.length > 0
+                          ? t(
+                              `No ${ROLE_LABELS[selectedRole].en} account found for this email. Existing account(s): ${formatRoleList(roleConflict.existingRoles)}.`,
+                              `এই ইমেইল দিয়ে "${ROLE_LABELS[selectedRole].bn}" অ্যাকাউন্ট পাওয়া যায়নি। আপনার বিদ্যমান অ্যাকাউন্ট: ${formatRoleList(roleConflict.existingRoles)}।`
+                            )
+                          : t(
+                              `No ${ROLE_LABELS[selectedRole].en} account found for this email.`,
+                              `এই ইমেইল দিয়ে কোনো "${ROLE_LABELS[selectedRole].bn}" অ্যাকাউন্ট পাওয়া যায়নি।`
+                            )}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {roleConflict.existingRoles.map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => {
+                              setSelectedRole(r);
+                              setRoleConflict(null);
+                              setError('');
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                          >
+                            {t(`Sign in as ${ROLE_LABELS[r].en}`, `${ROLE_LABELS[r].bn} হিসেবে লগইন`)}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmailInput(roleConflict.email);
+                            setMode('register');
+                            setRegStep(1);
+                            setRoleConflict(null);
+                            setError('');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 font-bold text-[11px] hover:bg-amber-100 dark:hover:bg-stone-700 transition-colors cursor-pointer"
+                        >
+                          {t(`Register ${ROLE_LABELS[selectedRole].en}`, `${ROLE_LABELS[selectedRole].bn} নিবন্ধন করুন`)}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -837,6 +967,57 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             ) : regStep === 1 ? (
               /* REGISTRATION STEP 1: User Details */
               <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+                {roleConflict?.type === 'register_exists' && (
+                  <div
+                    role="alert"
+                    data-testid="google-role-conflict-warning"
+                    className="p-3.5 rounded-2xl bg-amber-50/95 dark:bg-amber-950/75 border border-amber-400/80 dark:border-amber-500/60 text-amber-950 dark:text-amber-100 text-xs space-y-2 shadow-sm backdrop-blur-md"
+                  >
+                    <p className="font-bold leading-relaxed">
+                      {roleConflict.availableRoles.length > 0
+                        ? t(
+                            `This email already has ${formatRoleList(roleConflict.existingRoles)} account(s). You can still open a ${formatRoleList(roleConflict.availableRoles)} account.`,
+                            `এই ইমেইল দিয়ে ইতিমধ্যেই ${formatRoleList(roleConflict.existingRoles)} অ্যাকাউন্ট খোলা আছে। আপনি চাইলে ${formatRoleList(roleConflict.availableRoles)} অ্যাকাউন্ট খুলতে পারবেন।`
+                          )
+                        : t(
+                            'All 4 role accounts are already registered with this email. Please sign in instead.',
+                            'এই ইমেইল দিয়ে ইতিমধ্যেই কৃষক, পাইকার, খুচরা বিক্রেতা ও ভোক্তা—সবগুলো অ্যাকাউন্ট খোলা আছে। অনুগ্রহ করে সাইন ইন করুন।'
+                          )}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {roleConflict.availableRoles.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRole(r);
+                            setRoleConflict(null);
+                            setError('');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                        >
+                          {t(`Switch to ${ROLE_LABELS[r].en}`, `${ROLE_LABELS[r].bn} নির্বাচন করুন`)}
+                        </button>
+                      ))}
+                      {roleConflict.existingRoles.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLoginIdentifier(roleConflict.email || regPhone);
+                            setSelectedRole(roleConflict.existingRoles[0]);
+                            setMode('login');
+                            setRegStep(1);
+                            setRoleConflict(null);
+                            setError('');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 font-bold text-[11px] hover:bg-amber-100 dark:hover:bg-stone-700 transition-colors cursor-pointer"
+                        >
+                          {t('Sign In Instead', 'সাইন ইন করুন')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
                 {selectedRole === 'farmer' && (
                   <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-xs text-emerald-900 dark:text-emerald-200 font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -1127,7 +1308,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               <form onSubmit={handleSendEmailOtp} className="space-y-4">
                 <button
                   type="button"
-                  onClick={() => { setRegStep(1); setError(''); }}
+                  onClick={() => { setRegStep(1); setError(''); setRoleConflict(null); }}
                   className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -1145,7 +1326,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       autoFocus
                       data-testid="email-otp-input"
                       value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
+                      onChange={(e) => {
+                        setEmailInput(e.target.value);
+                        if (roleConflict) setRoleConflict(null);
+                      }}
                       placeholder="Write the email"
                       className="w-full pl-10 pr-3.5 py-3 text-sm rounded-xl border-2 border-emerald-300 dark:border-emerald-700 bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"
                     />
@@ -1156,6 +1340,64 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       'যে গুগল/জিমেইল ঠিকানায় ৬ সংখ্যার কোড পেতে চান সেটি লিখুন।'
                     )}
                   </p>
+
+                  {roleConflict?.type === 'register_exists' && (
+                    <div
+                      role="alert"
+                      data-testid="register-role-conflict-warning"
+                      className="mt-3 p-3.5 rounded-2xl bg-amber-50/95 dark:bg-amber-950/75 border border-amber-400/80 dark:border-amber-500/60 text-amber-950 dark:text-amber-100 text-xs space-y-2.5 shadow-sm backdrop-blur-md"
+                    >
+                      <div className="flex items-start gap-2">
+                        <ShieldAlert className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
+                        <p className="font-bold leading-relaxed">
+                          {roleConflict.availableRoles.length > 0
+                            ? t(
+                                `This email already has ${formatRoleList(roleConflict.existingRoles)} account(s). You can still open a ${formatRoleList(roleConflict.availableRoles)} account.`,
+                                `এই ইমেইল দিয়ে ইতিমধ্যেই ${formatRoleList(roleConflict.existingRoles)} অ্যাকাউন্ট খোলা আছে। আপনি চাইলে ${formatRoleList(roleConflict.availableRoles)} অ্যাকাউন্ট খুলতে পারবেন।`
+                              )
+                            : t(
+                                'All 4 role accounts are already registered with this email. Please sign in instead.',
+                                'এই ইমেইল দিয়ে ইতিমধ্যেই কৃষক, পাইকার, খুচরা বিক্রেতা ও ভোক্তা—সবগুলো অ্যাকাউন্ট খোলা আছে। অনুগ্রহ করে সাইন ইন করুন।'
+                              )}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {roleConflict.availableRoles.map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => {
+                              setSelectedRole(r);
+                              setRoleConflict(null);
+                              setError('');
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                          >
+                            {t(`Open ${ROLE_LABELS[r].en}`, `${ROLE_LABELS[r].bn} অ্যাকাউন্ট খুলুন`)}
+                          </button>
+                        ))}
+                        {roleConflict.existingRoles.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLoginIdentifier(roleConflict.email);
+                              setSelectedRole(roleConflict.existingRoles[0]);
+                              setMode('login');
+                              setRegStep(1);
+                              setRoleConflict(null);
+                              setError('');
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 font-bold text-[11px] hover:bg-amber-100 dark:hover:bg-stone-700 transition-colors cursor-pointer"
+                          >
+                            {t(
+                              `Sign In (${ROLE_LABELS[roleConflict.existingRoles[0]].en})`,
+                              `সাইন ইন (${ROLE_LABELS[roleConflict.existingRoles[0]].bn})`
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <button
                   type="submit"
@@ -1207,6 +1449,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     <span>{emailOtpInfo}</span>
                   </div>
                 ) : null}
+
+                {multiRoleNewNotice && (
+                  <div
+                    role="status"
+                    data-testid="multi-role-new-account-notice"
+                    className="p-3 rounded-xl bg-emerald-50/95 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-start gap-2"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span>
+                      {t(
+                        `This email already has ${formatRoleList(multiRoleNewNotice.existingRoles)} account(s). Verifying this OTP will create a new "${ROLE_LABELS[multiRoleNewNotice.targetRole].en}" account.`,
+                        `এই ইমেইলে ইতিমধ্যেই ${formatRoleList(multiRoleNewNotice.existingRoles)} অ্যাকাউন্ট আছে। এই OTP যাচাই করলে একটি নতুন "${ROLE_LABELS[multiRoleNewNotice.targetRole].bn}" অ্যাকাউন্ট তৈরি হবে।`
+                      )}
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1.5">
